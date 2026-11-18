@@ -34,7 +34,8 @@ export const ShopPage: React.FC = () => {
           selectedCategoryFilter === 'Women Perfume' ||
           selectedCategoryFilter === 'Ladies Watch' ||
           selectedCategoryFilter === 'Ladies Sunglasses' ||
-          selectedCategoryFilter === 'Luxury Scarves'
+          selectedCategoryFilter === 'Luxury Scarves' ||
+          selectedCategoryFilter === 'Shoes'
         ) {
           if (p.category !== selectedCategoryFilter) return false;
         } else if (selectedCategoryFilter === 'Handbag') {
@@ -44,6 +45,7 @@ export const ShopPage: React.FC = () => {
             productType.includes('fragrance') ||
             productType.includes('watch') ||
             productType.includes('sunglasses') ||
+            productType.includes('shoe') ||
             productType.includes('scarf') ||
             productType.includes('scarves')
           ) {
@@ -93,7 +95,7 @@ export const ShopPage: React.FC = () => {
             Shop by Category
           </span>
           <div className="flex flex-wrap justify-center gap-2">
-            {(['Handbag', 'Women Perfume', 'Ladies Watch', 'Ladies Sunglasses', 'Luxury Scarves'] as HandbagCategory[]).map((category) => (
+            {(['Handbag', 'Women Perfume', 'Ladies Watch', 'Ladies Sunglasses', 'Luxury Scarves', 'Shoes'] as HandbagCategory[]).map((category) => (
               <button
                 key={category}
                 type="button"

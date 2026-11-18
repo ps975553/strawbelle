@@ -239,7 +239,7 @@ export const ProductDetail: React.FC = () => {
               {/* Wishlist and Share */}
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#C6A56B]">
-                  {product.category === 'Women Perfume' || product.category === 'Ladies Watch' || product.category === 'Ladies Sunglasses' || product.category === 'Luxury Scarves'
+                  {product.category === 'Women Perfume' || product.category === 'Ladies Watch' || product.category === 'Ladies Sunglasses' || product.category === 'Luxury Scarves' || product.category === 'Shoes'
                     ? product.collection
                     : 'Handcrafted Atelier'}
                 </span>
@@ -338,6 +338,8 @@ export const ProductDetail: React.FC = () => {
                         ? 'Order these sunglasses directly via WhatsApp'
                         : product.category === 'Luxury Scarves'
                         ? 'Order this scarf directly via WhatsApp'
+                        : product.category === 'Shoes'
+                        ? 'Order these shoes directly via WhatsApp'
                         : 'Order this handbag directly via WhatsApp'}
                     >
                       <MessageCircle className="w-4 h-4 fill-current shrink-0" />
@@ -357,6 +359,8 @@ export const ProductDetail: React.FC = () => {
                         ? 'Order these sunglasses directly via Instagram DM'
                         : product.category === 'Luxury Scarves'
                         ? 'Order this scarf directly via Instagram DM'
+                        : product.category === 'Shoes'
+                        ? 'Order these shoes directly via Instagram DM'
                         : 'Order this handbag directly via Instagram DM'}
                     >
                       <Instagram className="w-4 h-4 shrink-0" />

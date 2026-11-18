@@ -140,6 +140,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 ? 'Ladies Sunglasses'
                 : product.category === 'Luxury Scarves'
                 ? 'Luxury Scarves'
+                : product.category === 'Shoes'
+                ? 'Shoes'
                 : 'Handcrafted'}
             </span>
             {product.category !== 'Women Perfume' && product.category !== 'Ladies Watch' && (

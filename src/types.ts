@@ -10,7 +10,8 @@ export type HandbagCategory =
   | 'Women Perfume'
   | 'Ladies Watch'
   | 'Ladies Sunglasses'
-  | 'Luxury Scarves';
+  | 'Luxury Scarves'
+  | 'Shoes';
 
 export interface ProductColor {
   name: string;

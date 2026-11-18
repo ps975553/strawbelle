@@ -34,6 +34,7 @@ import {
 } from '../utils/storage';
 import { mapLadyWatchCatalog, mapWomenPerfumeCatalog, mapLadiesSunglassesCatalog, mapLuxuryScarvesCatalog } from '../utils/perfumeCatalog';
 import { mapHandbagCatalog } from '../utils/handbagCatalog';
+import { mapShoesCatalog } from '../utils/shoesCatalog';
 import { calculateShippingCharge } from '../utils/shipping';
 
 export interface ToastMessage {
@@ -161,7 +162,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const isCatalogCategoryProduct = (product: Partial<Product>): boolean => {
     const classification = `${product.category || ''} ${product.collection || ''}`.toLowerCase();
-    return /perfume|fragrance|\bwatches?\b|sunglasses|scarf|scarves|shawl/.test(classification) ||
+    return /perfume|fragrance|\bwatches?\b|sunglasses|scarf|scarves|shawl|\bshoes?\b/.test(classification) ||
       /^SB-HANDBAG-/i.test(product.sku || '');
   };
 
@@ -432,16 +433,18 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     };
 
     const loadProductCatalogs = async () => {
-      const [handbagProducts, perfumeProducts, watchProducts, sunglassesProducts, scarfProducts] = await Promise.all([
+      const [handbagProducts, newHandbagProducts, perfumeProducts, watchProducts, sunglassesProducts, scarfProducts, shoesProducts] = await Promise.all([
         fetchCatalog('./catalog/strawbelle_handbags_catalog_2026-11-09.json', mapHandbagCatalog),
+        fetchCatalog('./catalog/strawbelle_handbags_catalog_2026-11-11.json', mapHandbagCatalog),
         fetchCatalog('./catalog/perfumes_catalog_all_2026-11-07.json', mapWomenPerfumeCatalog),
         fetchCatalog('./catalog/lady_watches_catalog_all_2026-11-07.json', mapLadyWatchCatalog),
         fetchCatalog('./catalog/strawbelle_ladies_sunglasses_all_2026-11-07.json', mapLadiesSunglassesCatalog),
         fetchCatalog('./catalog/strawbelle_luxury_scarves_all_2026-11-07.json', mapLuxuryScarvesCatalog),
+        fetchCatalog('./catalog/strawbelle_womens_shoes_catalog_23_items.json', mapShoesCatalog),
       ]);
       if (cancelled) return;
 
-      const catalogProducts = [...handbagProducts, ...perfumeProducts, ...watchProducts, ...sunglassesProducts, ...scarfProducts];
+      const catalogProducts = [...handbagProducts, ...newHandbagProducts, ...perfumeProducts, ...watchProducts, ...sunglassesProducts, ...scarfProducts, ...shoesProducts];
       if (catalogProducts.length === 0) return;
 
       supplementalCatalogRef.current = catalogProducts;
