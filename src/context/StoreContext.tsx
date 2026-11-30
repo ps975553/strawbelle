@@ -433,9 +433,10 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     };
 
     const loadProductCatalogs = async () => {
-      const [handbagProducts, newHandbagProducts, perfumeProducts, watchProducts, sunglassesProducts, scarfProducts, shoesProducts] = await Promise.all([
+      const catalogGroups = await Promise.all([
         fetchCatalog('./catalog/strawbelle_handbags_catalog_2026-11-09.json', mapHandbagCatalog),
         fetchCatalog('./catalog/strawbelle_handbags_catalog_2026-11-11.json', mapHandbagCatalog),
+        fetchCatalog('./catalog/strawbelle_handbags_catalog_2026-11-30.json', mapHandbagCatalog),
         fetchCatalog('./catalog/perfumes_catalog_all_2026-11-07.json', mapWomenPerfumeCatalog),
         fetchCatalog('./catalog/lady_watches_catalog_all_2026-11-07.json', mapLadyWatchCatalog),
         fetchCatalog('./catalog/strawbelle_ladies_sunglasses_all_2026-11-07.json', mapLadiesSunglassesCatalog),
@@ -444,7 +445,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       ]);
       if (cancelled) return;
 
-      const catalogProducts = [...handbagProducts, ...newHandbagProducts, ...perfumeProducts, ...watchProducts, ...sunglassesProducts, ...scarfProducts, ...shoesProducts];
+      const catalogProducts = catalogGroups.flat();
       if (catalogProducts.length === 0) return;
 
       supplementalCatalogRef.current = catalogProducts;

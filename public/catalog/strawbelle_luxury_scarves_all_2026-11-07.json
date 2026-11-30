@@ -943,5 +943,379 @@
     "rating": 5,
     "reviewCount": 1,
     "gender": "Women"
+  },
+  {
+    "id": "sb-1796048004979-330-w75nyh",
+    "title": "Guchi GG-5 Woollen Scarf With Original CarryBag",
+    "slug": "guchi-gg-5-woollen-scarf-with-original-carrybag",
+    "description": "Artisanal luxury scarf crafted from 100% pure Mulberry silk twill with exquisite hand-rolled edges and bespoke print motifs.",
+    "price": 65,
+    "oldPrice": 100,
+    "discount": 15,
+    "collection": "Luxury Scarves",
+    "productType": "scarf",
+    "stock": 15,
+    "status": "published",
+    "featured": true,
+    "bestSeller": false,
+    "isNewArrival": true,
+    "isImportant": false,
+    "thumbnail": "./catalog/images/luxury-scarves/scarf-a961c33169256cd2f84989cf7924e17fec0bba31e02b10c3da98e8b6115822d3.jpg",
+    "galleryImages": [
+      "./catalog/images/luxury-scarves/scarf-a961c33169256cd2f84989cf7924e17fec0bba31e02b10c3da98e8b6115822d3.jpg",
+      "./catalog/images/luxury-scarves/scarf-35c544f0d8b17d4ae9fcb64c997c129256100f5cdbb3861dcd0bb252d5ce6ec2.jpg",
+      "./catalog/images/luxury-scarves/scarf-bfba53937385ff07af15f0c35f8d4cb852c91ae19d65dc09398d85f2673c253a.jpg"
+    ],
+    "material": "100% Pure Mulberry Silk Twill",
+    "dimensions": "90 cm x 90 cm (Square Carré)",
+    "availableColors": [
+      {
+        "name": "Royal Gold & Navy",
+        "hex": "#C6A56B"
+      },
+      {
+        "name": "Emerald Flora",
+        "hex": "#1B4D3E"
+      },
+      {
+        "name": "Burgundy Crimson",
+        "hex": "#800020"
+      }
+    ],
+    "rating": 5,
+    "reviewCount": 1,
+    "gender": "Women"
+  },
+  {
+    "id": "sb-1796047941349-324-3ii64b",
+    "title": "Guchi GG-4 Woollen Scarf With Original CarryBag",
+    "slug": "guchi-gg-4-woollen-scarf-with-original-carrybag",
+    "description": "Artisanal luxury scarf crafted from 100% pure Mulberry silk twill with exquisite hand-rolled edges and bespoke print motifs.",
+    "price": 70,
+    "oldPrice": 100,
+    "discount": 15,
+    "collection": "Luxury Scarves",
+    "productType": "scarf",
+    "stock": 15,
+    "status": "published",
+    "featured": true,
+    "bestSeller": false,
+    "isNewArrival": true,
+    "isImportant": false,
+    "thumbnail": "./catalog/images/luxury-scarves/scarf-31be205917dc47925ce87d91775f5925d7f38253809713f7257ee128b58d4659.jpg",
+    "galleryImages": [
+      "./catalog/images/luxury-scarves/scarf-31be205917dc47925ce87d91775f5925d7f38253809713f7257ee128b58d4659.jpg",
+      "./catalog/images/luxury-scarves/scarf-2d8d4993ec2815ee0f8637f1943cac01a548faa50a890dae9470f4943de2c152.jpg",
+      "./catalog/images/luxury-scarves/scarf-31f8a05fe2ca09b3b5279aa325201a3a0fd22b53b223159bcd05cea4b6454cd6.jpg"
+    ],
+    "material": "100% Pure Mulberry Silk Twill",
+    "dimensions": "90 cm x 90 cm (Square Carré)",
+    "availableColors": [
+      {
+        "name": "Royal Gold & Navy",
+        "hex": "#C6A56B"
+      },
+      {
+        "name": "Emerald Flora",
+        "hex": "#1B4D3E"
+      },
+      {
+        "name": "Burgundy Crimson",
+        "hex": "#800020"
+      }
+    ],
+    "rating": 5,
+    "reviewCount": 1,
+    "gender": "Women"
+  },
+  {
+    "id": "sb-1796047890340-318-7fcorv",
+    "title": "Guchi GG-3 Woollen Scarf With Original CarryBag",
+    "slug": "guchi-gg-3-woollen-scarf-with-original-carrybag",
+    "description": "Artisanal luxury scarf crafted from 100% pure Mulberry silk twill with exquisite hand-rolled edges and bespoke print motifs.",
+    "price": 70,
+    "oldPrice": 100,
+    "discount": 15,
+    "collection": "Luxury Scarves",
+    "productType": "scarf",
+    "stock": 15,
+    "status": "published",
+    "featured": true,
+    "bestSeller": false,
+    "isNewArrival": true,
+    "isImportant": false,
+    "thumbnail": "./catalog/images/luxury-scarves/scarf-e53f5de0ccd43fccb2aa64ca93727ef2fa851a325ed7e07b195651f087c76554.jpg",
+    "galleryImages": [
+      "./catalog/images/luxury-scarves/scarf-e53f5de0ccd43fccb2aa64ca93727ef2fa851a325ed7e07b195651f087c76554.jpg",
+      "./catalog/images/luxury-scarves/scarf-4f359c5274256533c02c212a0958c165ca3683ce59e9f1a43fb3c0d4fe28725d.jpg"
+    ],
+    "material": "100% Pure Mulberry Silk Twill",
+    "dimensions": "90 cm x 90 cm (Square Carré)",
+    "availableColors": [
+      {
+        "name": "Royal Gold & Navy",
+        "hex": "#C6A56B"
+      },
+      {
+        "name": "Emerald Flora",
+        "hex": "#1B4D3E"
+      },
+      {
+        "name": "Burgundy Crimson",
+        "hex": "#800020"
+      }
+    ],
+    "rating": 5,
+    "reviewCount": 1,
+    "gender": "Women"
+  },
+  {
+    "id": "sb-1796047829152-312-78k9t8",
+    "title": "Guchi GG-2 Woollen Scarf With Original CarryBag",
+    "slug": "guchi-gg-2-woollen-scarf-with-original-carrybag",
+    "description": "Artisanal luxury scarf crafted from 100% pure Mulberry silk twill with exquisite hand-rolled edges and bespoke print motifs.",
+    "price": 70,
+    "oldPrice": 100,
+    "discount": 15,
+    "collection": "Luxury Scarves",
+    "productType": "scarf",
+    "stock": 15,
+    "status": "published",
+    "featured": true,
+    "bestSeller": false,
+    "isNewArrival": true,
+    "isImportant": false,
+    "thumbnail": "./catalog/images/luxury-scarves/scarf-a3c42eb8b1467921ca2ca6419c7318c5251841e2000c9ef9e665576663859844.jpg",
+    "galleryImages": [
+      "./catalog/images/luxury-scarves/scarf-a3c42eb8b1467921ca2ca6419c7318c5251841e2000c9ef9e665576663859844.jpg",
+      "./catalog/images/luxury-scarves/scarf-b86019dffbef338eeed73790d3170d6f7a274374e97c3e7c6f1da4fb4ad2ed03.jpg"
+    ],
+    "material": "100% Pure Mulberry Silk Twill",
+    "dimensions": "90 cm x 90 cm (Square Carré)",
+    "availableColors": [
+      {
+        "name": "Royal Gold & Navy",
+        "hex": "#C6A56B"
+      },
+      {
+        "name": "Emerald Flora",
+        "hex": "#1B4D3E"
+      },
+      {
+        "name": "Burgundy Crimson",
+        "hex": "#800020"
+      }
+    ],
+    "rating": 5,
+    "reviewCount": 1,
+    "gender": "Women"
+  },
+  {
+    "id": "sb-1796047781316-306-v5u8r8",
+    "title": "Guchi GG-1 Woollen Scarf With Original CarryBag",
+    "slug": "guchi-gg-1-woollen-scarf-with-original-carrybag",
+    "description": "Artisanal luxury scarf crafted from 100% pure Mulberry silk twill with exquisite hand-rolled edges and bespoke print motifs.",
+    "price": 70,
+    "oldPrice": 100,
+    "discount": 15,
+    "collection": "Luxury Scarves",
+    "productType": "scarf",
+    "stock": 15,
+    "status": "published",
+    "featured": true,
+    "bestSeller": false,
+    "isNewArrival": true,
+    "isImportant": false,
+    "thumbnail": "./catalog/images/luxury-scarves/scarf-776f5f88d885c97cc4a7e00cf2b498c20e31db2299919e6ca17d4174e5557656.jpg",
+    "galleryImages": [
+      "./catalog/images/luxury-scarves/scarf-776f5f88d885c97cc4a7e00cf2b498c20e31db2299919e6ca17d4174e5557656.jpg",
+      "./catalog/images/luxury-scarves/scarf-4c4526578724e84a3628d73a8a33c4c8dd47df43e2be72638b48f117e21acdae.jpg",
+      "./catalog/images/luxury-scarves/scarf-327e420dd3bad65182a46de178b8ef2d8a1bfe92dc18de01d44180e9e6cd2c5b.jpg"
+    ],
+    "material": "100% Pure Mulberry Silk Twill",
+    "dimensions": "90 cm x 90 cm (Square Carré)",
+    "availableColors": [
+      {
+        "name": "Royal Gold & Navy",
+        "hex": "#C6A56B"
+      },
+      {
+        "name": "Emerald Flora",
+        "hex": "#1B4D3E"
+      },
+      {
+        "name": "Burgundy Crimson",
+        "hex": "#800020"
+      }
+    ],
+    "rating": 5,
+    "reviewCount": 1,
+    "gender": "Women"
+  },
+  {
+    "id": "sb-1796047730654-300-mpv6jm",
+    "title": "Burbery BB-4 Premium Reversible Unisex Woollen Scarf With CarryBag",
+    "slug": "burbery-bb-4-premium-reversible-unisex-woollen-scarf-with-carrybag",
+    "description": "Artisanal luxury scarf crafted from 100% pure Mulberry silk twill with exquisite hand-rolled edges and bespoke print motifs.",
+    "price": 70,
+    "oldPrice": 100,
+    "discount": 15,
+    "collection": "Luxury Scarves",
+    "productType": "scarf",
+    "stock": 15,
+    "status": "published",
+    "featured": true,
+    "bestSeller": false,
+    "isNewArrival": true,
+    "isImportant": false,
+    "thumbnail": "./catalog/images/luxury-scarves/scarf-e4b9356398fb2de811a51c843555d2b059c80bbab53fcdac3cc9484edc407f71.jpg",
+    "galleryImages": [
+      "./catalog/images/luxury-scarves/scarf-e4b9356398fb2de811a51c843555d2b059c80bbab53fcdac3cc9484edc407f71.jpg",
+      "./catalog/images/luxury-scarves/scarf-0d9c2548190e21cfce65d3e399f58c719876db297079f22e31982fe10fee5e58.jpg",
+      "./catalog/images/luxury-scarves/scarf-db6521cba79982c5fc05f5cd13b5f05ca574918e518a225d857954ccc97beab4.jpg",
+      "./catalog/images/luxury-scarves/scarf-3cc34561310720d17c9b0e0d27a817e3fd2382d8d3a6c35535e0136c6d81bea4.jpg"
+    ],
+    "material": "100% Pure Mulberry Silk Twill",
+    "dimensions": "90 cm x 90 cm (Square Carré)",
+    "availableColors": [
+      {
+        "name": "Royal Gold & Navy",
+        "hex": "#C6A56B"
+      },
+      {
+        "name": "Emerald Flora",
+        "hex": "#1B4D3E"
+      },
+      {
+        "name": "Burgundy Crimson",
+        "hex": "#800020"
+      }
+    ],
+    "rating": 5,
+    "reviewCount": 1,
+    "gender": "Women"
+  },
+  {
+    "id": "sb-1796047673634-294-p4az7d",
+    "title": "Burbery BB-3 Woollen Scarf With Original CarryBag",
+    "slug": "burbery-bb-3-woollen-scarf-with-original-carrybag",
+    "description": "Artisanal luxury scarf crafted from 100% pure Mulberry silk twill with exquisite hand-rolled edges and bespoke print motifs.",
+    "price": 70,
+    "oldPrice": 100,
+    "discount": 15,
+    "collection": "Luxury Scarves",
+    "productType": "scarf",
+    "stock": 15,
+    "status": "published",
+    "featured": true,
+    "bestSeller": false,
+    "isNewArrival": true,
+    "isImportant": false,
+    "thumbnail": "./catalog/images/luxury-scarves/scarf-d8d5df3713b8ea493992fbf899f299d2505efa721e64bb1e1a8840c33f561ad2.png",
+    "galleryImages": [
+      "./catalog/images/luxury-scarves/scarf-d8d5df3713b8ea493992fbf899f299d2505efa721e64bb1e1a8840c33f561ad2.png",
+      "./catalog/images/luxury-scarves/scarf-eb26ace2b8b9de2791ea24dc7f83f98ece5ac0d6c9e71b616f4b33f624e7dfae.jpg"
+    ],
+    "material": "100% Pure Mulberry Silk Twill",
+    "dimensions": "90 cm x 90 cm (Square Carré)",
+    "availableColors": [
+      {
+        "name": "Royal Gold & Navy",
+        "hex": "#C6A56B"
+      },
+      {
+        "name": "Emerald Flora",
+        "hex": "#1B4D3E"
+      },
+      {
+        "name": "Burgundy Crimson",
+        "hex": "#800020"
+      }
+    ],
+    "rating": 5,
+    "reviewCount": 1,
+    "gender": "Women"
+  },
+  {
+    "id": "sb-1796047625062-288-qty7rf",
+    "title": "Burbery BB-2 Woollen Scarf With Original CarryBag",
+    "slug": "burbery-bb-2-woollen-scarf-with-original-carrybag",
+    "description": "Artisanal luxury scarf crafted from 100% pure Mulberry silk twill with exquisite hand-rolled edges and bespoke print motifs.",
+    "price": 65,
+    "oldPrice": 100,
+    "discount": 15,
+    "collection": "Luxury Scarves",
+    "productType": "scarf",
+    "stock": 15,
+    "status": "published",
+    "featured": true,
+    "bestSeller": false,
+    "isNewArrival": true,
+    "isImportant": false,
+    "thumbnail": "./catalog/images/luxury-scarves/scarf-da4bc4f3ec55c2596fa6181b1788fe16da6a0073fa3a9f50d1beaca430da04b4.png",
+    "galleryImages": [
+      "./catalog/images/luxury-scarves/scarf-da4bc4f3ec55c2596fa6181b1788fe16da6a0073fa3a9f50d1beaca430da04b4.png",
+      "./catalog/images/luxury-scarves/scarf-d66383261d90962ffd89813cd19d4d4813d2ede5b6ca6d743128608d8812f84c.jpg"
+    ],
+    "material": "100% Pure Mulberry Silk Twill",
+    "dimensions": "90 cm x 90 cm (Square Carré)",
+    "availableColors": [
+      {
+        "name": "Royal Gold & Navy",
+        "hex": "#C6A56B"
+      },
+      {
+        "name": "Emerald Flora",
+        "hex": "#1B4D3E"
+      },
+      {
+        "name": "Burgundy Crimson",
+        "hex": "#800020"
+      }
+    ],
+    "rating": 5,
+    "reviewCount": 1,
+    "gender": "Women"
+  },
+  {
+    "id": "sb-1796047578251-282-d94ns9",
+    "title": "Burbery BB-1 Woollen Scarf With Original CarryBag",
+    "slug": "burbery-bb-1-woollen-scarf-with-original-carrybag",
+    "description": "Artisanal luxury scarf crafted from 100% pure Mulberry silk twill with exquisite hand-rolled edges and bespoke print motifs.",
+    "price": 70,
+    "oldPrice": 100,
+    "discount": 15,
+    "collection": "Luxury Scarves",
+    "productType": "scarf",
+    "stock": 15,
+    "status": "published",
+    "featured": true,
+    "bestSeller": false,
+    "isNewArrival": true,
+    "isImportant": false,
+    "thumbnail": "./catalog/images/luxury-scarves/scarf-56e929e0921737d36cab2bd6ad2c66a4205254a712a742f779b75244930884ba.png",
+    "galleryImages": [
+      "./catalog/images/luxury-scarves/scarf-56e929e0921737d36cab2bd6ad2c66a4205254a712a742f779b75244930884ba.png",
+      "./catalog/images/luxury-scarves/scarf-a47554ce7ce4f0ddaceb72405c6b8e34cc0a4d107bf7945759c5c723475e2088.jpg"
+    ],
+    "material": "100% Pure Mulberry Silk Twill",
+    "dimensions": "90 cm x 90 cm (Square Carré)",
+    "availableColors": [
+      {
+        "name": "Royal Gold & Navy",
+        "hex": "#C6A56B"
+      },
+      {
+        "name": "Emerald Flora",
+        "hex": "#1B4D3E"
+      },
+      {
+        "name": "Burgundy Crimson",
+        "hex": "#800020"
+      }
+    ],
+    "rating": 5,
+    "reviewCount": 1,
+    "gender": "Women"
   }
 ]
