@@ -90,7 +90,7 @@ export const CheckoutModal: React.FC = () => {
       ``,
       `💰 *Subtotal:* ${formatPrice(cartSubtotal)}`,
       cartDiscount > 0 ? `🎟️ *Promotional Discount:* -${formatPrice(cartDiscount)}` : '',
-      `📦 *Worldwide Express Shipping:* FREE`,
+      `📦 *Worldwide Express Shipping:* ${cartShipping > 0 ? formatPrice(cartShipping) : 'FREE'}`,
       `🏛️ *Estimated Luxury Duty / VAT (8%):* FREE`,
       `💳 *Total Due:* ${formatPrice(cartTotal)}`,
       `📸 *Instagram:* https://www.instagram.com/strawbelle_bags (@strawbelle_bags)`,
@@ -370,7 +370,7 @@ export const CheckoutModal: React.FC = () => {
                     </div>
                   )}
                   <div className="flex justify-between items-center text-[10px] sm:text-[11px]">
-                    <span>Shipping Charges{cartShipping > 0 ? ' (orders under $80)' : ''}:</span>
+                    <span>Shipping Charges:</span>
                     <span className={cartShipping > 0 ? 'font-bold text-[#1D1D1D]' : 'font-bold text-emerald-600'}>
                       {cartShipping > 0 ? formatPrice(cartShipping) : 'FREE'}
                     </span>
@@ -573,8 +573,7 @@ export const CheckoutModal: React.FC = () => {
                   <div className="flex justify-between items-center">
                     <span>Worldwide Express Shipping:</span>
                     <span className="uppercase flex items-center gap-1.5">
-                      <span className="text-neutral-400 line-through font-normal">{formatPrice(65)}</span>
-                      <span className="font-bold text-emerald-600">FREE</span>
+                      <span className={cartShipping > 0 ? 'font-bold' : 'font-bold text-emerald-600'}>{cartShipping > 0 ? formatPrice(cartShipping) : 'FREE'}</span>
                     </span>
                   </div>
                   <div className="flex justify-between items-center">

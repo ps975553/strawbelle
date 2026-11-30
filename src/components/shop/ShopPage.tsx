@@ -1,3 +1,4 @@
+import { FREE_DELIVERY_MESSAGE } from '../../utils/shipping';
 import React, { useState, useMemo } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { ProductCard } from './ProductCard';
@@ -113,6 +114,7 @@ export const ShopPage: React.FC = () => {
               </button>
             ))}
           </div>
+          <p className="text-sm font-medium text-neutral-700">{FREE_DELIVERY_MESSAGE}</p>
         </div>
 
         {/* Main Grid + Filter Layout */}

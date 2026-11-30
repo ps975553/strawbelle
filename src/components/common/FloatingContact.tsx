@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { MessageCircle, Instagram, X, ExternalLink, Headphones, ArrowRight } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { InstallBar } from '../home/InstallBar';
 
 export const FloatingContact: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const { setActiveView } = useStore();
+  const { activeView, setActiveView } = useStore();
 
   const handleOpenContactPage = () => {
     setActiveView('contact');
@@ -12,7 +13,7 @@ export const FloatingContact: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] right-3 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end">
+    <div className="pointer-events-none fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] right-3 sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))] sm:right-6 z-40 flex flex-col items-end [&>*]:pointer-events-auto">
       {/* Expanded Contact Options Popup */}
       {isOpen && (
         <div
@@ -113,6 +114,7 @@ export const FloatingContact: React.FC = () => {
         </div>
         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider pr-0.5">Contact Us</span>
       </button>
+      {activeView === 'home' && <InstallBar />}
     </div>
   );
 };

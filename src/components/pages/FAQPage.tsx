@@ -1,3 +1,4 @@
+import { FREE_DELIVERY_MESSAGE } from '../../utils/shipping';
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
@@ -19,7 +20,7 @@ export const FAQPage: React.FC = () => {
     },
     {
       q: 'How does complimentary global shipping work?',
-      a: 'We provide complimentary DHL Express shipping to over 120 countries worldwide. Orders are dispatched from Florence within 24 hours. Transit time is typically 2–4 business days with signature required upon delivery.'
+      a: FREE_DELIVERY_MESSAGE + ' We provide DHL Express shipping to over 120 countries worldwide. Orders are dispatched from Florence within 24 hours. Transit time is typically 2–4 business days with signature required upon delivery.'
     },
     {
       q: 'What is the 30-Day Return & Exchange Policy?',

@@ -1,3 +1,4 @@
+import { FREE_DELIVERY_MESSAGE } from '../../utils/shipping';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useStore } from '../../context/StoreContext';
 import {
@@ -285,6 +286,8 @@ export const ProductDetail: React.FC = () => {
                   </span>
                 )}
               </div>
+
+              <p className="text-sm font-medium text-neutral-700">{FREE_DELIVERY_MESSAGE}</p>
 
               {/* Quantity & CTA Buttons */}
               <div className="pt-3 border-t border-neutral-200 space-y-3">

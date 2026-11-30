@@ -42,8 +42,8 @@ export const CartDrawer: React.FC = () => {
   const [couponError, setCouponError] = useState('');
   const [suggestedProducts, setSuggestedProducts] = useState<Product[]>([]);
   const discountedSubtotal = Math.max(0, cartSubtotal - cartDiscount);
-  const amountForFreeDelivery = Math.max(0, FREE_SHIPPING_THRESHOLD_USD - discountedSubtotal);
-  const freeDeliveryProgress = Math.min(100, (discountedSubtotal / FREE_SHIPPING_THRESHOLD_USD) * 100);
+  const amountForFreeDelivery = Math.max(0, (FREE_SHIPPING_THRESHOLD_USD * 100 + 1 - Math.round(discountedSubtotal * 100)) / 100);
+  const freeDeliveryProgress = cartShipping > 0 ? Math.min(99, (discountedSubtotal / FREE_SHIPPING_THRESHOLD_USD) * 100) : 100;
   const limitedOfferSavings = cart.reduce((savings, item) => {
     const originalPrice = Number(item.product?.oldPrice) || 0;
     const currentPrice = Number(item.product?.price) || 0;
@@ -305,8 +305,8 @@ export const CartDrawer: React.FC = () => {
             <div className="p-3.5 sm:p-5 safe-area-bottom bg-white border-t border-neutral-200 space-y-2.5 sm:space-y-3">
               <div className="rounded-lg border border-[#C6A56B]/30 bg-[#F8F5F2] px-3 py-2">
                 <p className="text-[10px] sm:text-[11px] text-neutral-700">
-                  {amountForFreeDelivery > 0
-                    ? <>Add <strong className="text-[#1D1D1D]">{formatPrice(amountForFreeDelivery)}</strong> more for free delivery on orders of {formatPrice(FREE_SHIPPING_THRESHOLD_USD)} or more.</>
+                  {cartShipping > 0
+                    ? <>Add <strong className="text-[#1D1D1D]">{amountForFreeDelivery.toFixed(2)} USD</strong> more for free delivery.</>
                     : <strong className="text-emerald-700">Your order qualifies for free delivery!</strong>}
                 </p>
                 <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white">
@@ -391,7 +391,7 @@ export const CartDrawer: React.FC = () => {
                   </div>
                 )}
                 <div className="flex justify-between items-center text-[10px] sm:text-[11px]">
-                  <span>Shipping Charges{cartShipping > 0 ? ' (orders under $80)' : ''}</span>
+                  <span>Shipping Charges</span>
                   <span className={cartShipping > 0 ? 'font-bold text-[#1D1D1D]' : 'font-bold text-emerald-600'}>
                     {cartShipping > 0 ? formatPrice(cartShipping) : 'FREE'}
                   </span>

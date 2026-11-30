@@ -1,3 +1,4 @@
+import { FREE_DELIVERY_MESSAGE } from '../../utils/shipping';
 import React, { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import {
@@ -148,6 +149,7 @@ export const QuickViewModal: React.FC = () => {
                   </span>
                 )}
               </div>
+              <p className="mt-2 text-sm font-medium text-neutral-700">{FREE_DELIVERY_MESSAGE}</p>
             </div>
 
             {/* Action Buttons */}

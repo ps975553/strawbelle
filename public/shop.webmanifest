@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "STRAWBELLE",
+  "short_name": "STRAWBELLE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8F5F2",
+  "theme_color": "#1D1D1D",
+  "icons": [
+    { "src": "icons/strawbelle-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/strawbelle-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/strawbelle-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
