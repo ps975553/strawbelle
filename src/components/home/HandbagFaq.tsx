@@ -34,26 +34,26 @@ const faqs = [
 export function HandbagFaq() {
   const [expanded, setExpanded] = useState(false);
   const entries = faqs.map(({ question, answer }, index) => (
-    <div key={question} className="mt-5">
-      <h3 className="text-base font-semibold text-[#1D1D1D]">{index + 1}. {question}</h3>
-      <p className="mt-1 max-w-[85ch] text-base leading-relaxed text-neutral-700">{answer}</p>
+    <div key={question} className="mt-3">
+      <h3 className="text-sm font-semibold text-[#1D1D1D]">{index + 1}. {question}</h3>
+      <p className="mt-1 max-w-[85ch] text-sm leading-relaxed text-neutral-700">{answer}</p>
     </div>
   ));
 
   return (
-    <section aria-labelledby="handbag-faq-heading" className="border-t border-neutral-200 bg-white py-7 sm:py-10">
+    <section aria-labelledby="handbag-faq-heading" className="border-t border-neutral-200 bg-white py-5 sm:py-6">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 id="handbag-faq-heading" className="font-serif text-2xl font-bold tracking-tight text-[#1D1D1D] sm:text-3xl">
+        <h2 id="handbag-faq-heading" className="font-serif text-xl font-bold tracking-tight text-[#1D1D1D] sm:text-2xl">
           FAQs About Handbags for Women
         </h2>
-        {entries.slice(0, 2)}
-        <div id="handbag-faq-more" hidden={!expanded}>{entries.slice(2)}</div>
+        {entries[0]}
+        <div id="handbag-faq-more" hidden={!expanded}>{entries.slice(1)}</div>
         <button
           type="button"
           aria-expanded={expanded}
           aria-controls="handbag-faq-more"
           onClick={() => setExpanded(previous => !previous)}
-          className="mt-3 min-h-11 rounded-sm text-sm font-semibold text-[#1D1D1D] underline decoration-[#C6A56B] underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#85652E]"
+          className="mt-1 min-h-11 rounded-sm text-sm font-semibold text-[#1D1D1D] underline decoration-[#C6A56B] underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#85652E]"
         >
           {expanded ? 'Read Less' : 'Read More'}
         </button>

@@ -31,7 +31,8 @@ const benefits = [
 ];
 
 export function ProductShoppingBenefits() {
-  const [viewerCount] = useState(() => 2 + Math.floor(Math.random() * 9));
+  // Of 20 equal slots, 14 show zero and the last six show one through six.
+  const [viewerCount] = useState(() => Math.max(0, Math.floor(Math.random() * 20) - 13));
 
   return (
     <section aria-label="Shopping benefits" className="product-benefits">

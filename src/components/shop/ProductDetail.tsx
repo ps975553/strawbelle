@@ -33,7 +33,6 @@ export const ProductDetail: React.FC = () => {
     isInWishlist,
     toggleWishlist,
     setActiveView,
-    setSelectedCategoryFilter,
     setIsCartOpen,
     showToast
   } = useStore();
@@ -120,35 +119,18 @@ export const ProductDetail: React.FC = () => {
     <div className="bg-[#F8F5F2] min-h-screen py-6 sm:py-10">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         {/* Breadcrumb Navigation */}
-        <nav className="flex items-center gap-2 text-xs font-semibold text-neutral-500 mb-6 uppercase tracking-wider overflow-x-auto no-scrollbar">
-          <button
-            onClick={() => setActiveView('home')}
+        <nav aria-label="Breadcrumb" className="flex items-center text-xs font-semibold text-neutral-500 mb-6 uppercase tracking-wider">
+          <a
+            href={window.location.pathname + window.location.search}
+            onClick={(event) => {
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              setActiveView('home');
+            }}
             className="hover:text-[#1D1D1D] transition-colors whitespace-nowrap"
           >
             Home
-          </button>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-neutral-400" />
-          <button
-            onClick={() => {
-              setSelectedCategoryFilter(null);
-              setActiveView('shop');
-            }}
-            className="hover:text-[#1D1D1D] transition-colors whitespace-nowrap"
-          >
-            Creations
-          </button>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-neutral-400" />
-          <button
-            onClick={() => {
-              setSelectedCategoryFilter(product.category);
-              setActiveView('shop');
-            }}
-            className="hover:text-[#1D1D1D] transition-colors whitespace-nowrap"
-          >
-            {product.category}
-          </button>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-neutral-400" />
-          <span className="text-[#1D1D1D] font-bold max-w-full break-words whitespace-normal line-clamp-2 leading-snug">{product.title}</span>
+          </a>
         </nav>
 
         {/* Main Product Layout */}
