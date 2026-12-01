@@ -24,6 +24,11 @@ import {
 import { ProductCard } from './ProductCard';
 import { orderViaWhatsApp, orderViaInstagram } from '../../utils/socialOrder';
 
+const photoStoryProductIds = new Set([
+  'sb-1796046279301-153-91p38x', // Guchi Ophidia shoulder bag 827
+  'sb-1796045319818-39-d76ssd', // Christian Diyor Key Oblique 1162
+]);
+
 export const ProductDetail: React.FC = () => {
   const {
     selectedProductId,
@@ -380,7 +385,7 @@ export const ProductDetail: React.FC = () => {
             </div>
           </div>
         )}
-        <HandbagBrandStory />
+        {photoStoryProductIds.has(product.id) && <HandbagBrandStory />}
       </div>
 
       {/* Full-Size High-Resolution Lightbox Modal */}
