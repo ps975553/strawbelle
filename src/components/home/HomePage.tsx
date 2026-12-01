@@ -1,3 +1,4 @@
+import { HandbagFaq } from './HandbagFaq';
 import React from 'react';
 import { useStore } from '../../context/StoreContext';
 import type { HandbagCategory } from '../../types';
@@ -69,6 +70,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
       <FeaturedSection />
+      <HandbagFaq />
     </div>
   );
 };

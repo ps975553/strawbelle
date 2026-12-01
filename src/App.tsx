@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect } from 'react';
+import React from 'react';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { Header } from './components/common/Header';
 import { Footer } from './components/common/Footer';
@@ -20,43 +20,13 @@ import { InfoPage } from './components/pages/InfoPage';
 import { ArrowLeft } from 'lucide-react';
 
 const MainViewRouter: React.FC = () => {
-  const {
-    activeView,
-    selectedProductId,
-    setActiveView,
-    goBack,
-    navigateToProduct,
-    getShopScrollRestorePosition,
-  } = useStore();
-
-  useLayoutEffect(() => {
-    const restorePosition = activeView === 'shop' ? getShopScrollRestorePosition() : null;
-    window.scrollTo({ top: restorePosition ?? 0 });
-  }, [activeView]);
-
-  useEffect(() => {
-    const openProductFromHash = () => {
-      const hash = window.location.hash;
-      const prefix = '#product-';
-      if (!hash.startsWith(prefix)) return;
-
-      const productId = decodeURIComponent(hash.slice(prefix.length));
-      if (productId) {
-        navigateToProduct(productId);
-      }
-    };
-
-    openProductFromHash();
-    window.addEventListener('hashchange', openProductFromHash);
-    return () => window.removeEventListener('hashchange', openProductFromHash);
-  }, []);
-
+  const { activeView, selectedProductId, goBack } = useStore();
 
   return (
     <div className="app-shell min-h-screen flex flex-col bg-[#F8F5F2] text-[#1D1D1D] selection:bg-[#C6A56B] selection:text-white">
       <Header />
 
-      {activeView !== 'home' && (
+      {activeView !== 'home' && activeView !== 'shop' && (
         <button
           onClick={goBack}
           aria-label="Go back to the previous page"

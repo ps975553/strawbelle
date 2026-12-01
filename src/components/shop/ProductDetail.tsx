@@ -1,3 +1,5 @@
+import { HandbagBrandStory } from './HandbagBrandStory';
+import { ProductShoppingBenefits } from './ProductShoppingBenefits';
 import { FREE_DELIVERY_MESSAGE } from '../../utils/shipping';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useStore } from '../../context/StoreContext';
@@ -36,7 +38,7 @@ export const ProductDetail: React.FC = () => {
     showToast
   } = useStore();
 
-  const product = products.find((p) => p.id === selectedProductId) || products[0];
+  const product = products.find((p) => p.id === selectedProductId);
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -371,6 +373,7 @@ export const ProductDetail: React.FC = () => {
                     </button>
                   </div>
                 </div>
+                <ProductShoppingBenefits />
               </div>
             </div>
           </div>
@@ -395,6 +398,7 @@ export const ProductDetail: React.FC = () => {
             </div>
           </div>
         )}
+        <HandbagBrandStory />
       </div>
 
       {/* Full-Size High-Resolution Lightbox Modal */}

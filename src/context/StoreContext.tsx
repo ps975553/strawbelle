@@ -1,3 +1,4 @@
+import { useShopNavigation } from '../utils/useShopNavigation';
 import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
 import {
   Product,
@@ -51,7 +52,7 @@ const CURRENCY_CONFIGS: Record<Currency, CurrencyConfig> = {
   INR: { code: 'INR', symbol: '₹', rateFromUSD: 83.5 },
 };
 
-interface StoreContextType {
+interface StoreContextType extends ReturnType<typeof useShopNavigation> {
   // Products & Collections
   products: Product[];
   collections: typeof COLLECTIONS_DATA;
@@ -113,15 +114,8 @@ interface StoreContextType {
   setCurrency: (c: Currency) => void;
   formatPrice: (usdAmount: number) => string;
   
-  // Views and Navigation
-  activeView: 'home' | 'shop' | 'product-detail' | 'about' | 'contact' | 'return-policy' | 'privacy-policy';
-  setActiveView: (view: 'home' | 'shop' | 'product-detail' | 'about' | 'contact' | 'return-policy' | 'privacy-policy') => void;
-  goBack: () => void;
-  getShopScrollRestorePosition: () => number | null;
-  selectedProductId: string | null;
-  setSelectedProductId: (id: string | null) => void;
-  selectedCategoryFilter: HandbagCategory | null;
-  setSelectedCategoryFilter: (cat: HandbagCategory | null) => void;
+  // Search
+
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   navigateToProduct: (productId: string) => void;
@@ -315,36 +309,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [recentlyViewed, setRecentlyViewed] = useState<string[]>(['sb-prod-01', 'sb-prod-02', 'sb-prod-03']);
 
   // Navigation and UI State
-  type ActiveView = 'home' | 'shop' | 'product-detail' | 'about' | 'contact' | 'return-policy' | 'privacy-policy';
-  const [activeViewState, setActiveViewState] = useState<ActiveView>('home');
-  const activeView = activeViewState;
-  const viewHistoryRef = useRef<ActiveView[]>([]);
-  const shopScrollPositionRef = useRef(0);
-  const shouldRestoreShopScrollRef = useRef(false);
-
-  const getShopScrollRestorePosition = () => {
-    if (!shouldRestoreShopScrollRef.current) return null;
-    shouldRestoreShopScrollRef.current = false;
-    return shopScrollPositionRef.current;
-  };
-
-  const setActiveView = (view: ActiveView) => {
-    if (activeViewState === view) return;
-    viewHistoryRef.current = [...viewHistoryRef.current, activeViewState].slice(-20);
-    setActiveViewState(view);
-  };
-
-  const goBack = () => {
-    const previousView = viewHistoryRef.current.pop();
-    shouldRestoreShopScrollRef.current = activeViewState === 'product-detail' && previousView === 'shop';
-    setActiveViewState(previousView || 'home');
-    if (!previousView) {
-      viewHistoryRef.current = [];
-    }
-  };
-
-  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
-  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<HandbagCategory | null>(null);
+  const navigation = useShopNavigation();
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Hydrate all state asynchronously from IndexedDB on initial mount
@@ -469,6 +434,18 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
+
+  useEffect(() => {
+    const closeDrawers = () => {
+      setIsCartOpen(false);
+      setIsWishlistOpen(false);
+      setIsSearchOpen(false);
+      setQuickViewProduct(null);
+      setIsAccountOpen(false);
+    };
+    window.addEventListener('popstate', closeDrawers);
+    return () => window.removeEventListener('popstate', closeDrawers);
+  }, []);
 
   // Toast notifications
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -879,13 +856,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   // Navigation helpers
   const navigateToProduct = (productId: string) => {
-    if (activeViewState === 'shop') {
-      shopScrollPositionRef.current = window.scrollY;
-      shouldRestoreShopScrollRef.current = false;
-    }
-    setSelectedProductId(productId);
-    setActiveView('product-detail');
-
+    navigation.openProduct(productId);
     setRecentlyViewed((prev) => {
       const filtered = prev.filter((id) => id !== productId);
       return [productId, ...filtered].slice(0, 8);
@@ -893,8 +864,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   };
 
   const navigateToCategory = (category: HandbagCategory) => {
-    setSelectedCategoryFilter(category);
-    setActiveView('shop');
+    navigation.setSelectedCategoryFilter(category);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -1034,14 +1004,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         setCurrency,
         formatPrice,
 
-        activeView,
-        setActiveView,
-        goBack,
-        getShopScrollRestorePosition,
-        selectedProductId,
-        setSelectedProductId,
-        selectedCategoryFilter,
-        setSelectedCategoryFilter,
+        ...navigation,
         searchQuery,
         setSearchQuery,
         navigateToProduct,
