@@ -5,6 +5,15 @@ import { join } from 'node:path';
 const template = readFileSync('dist/index.html','utf8');
 const filename = readFileSync('src/generated/catalog.ts','utf8').match(/index-[a-f0-9]+\.json/)[0];
 const index = JSON.parse(readFileSync(join('dist/store-data',filename),'utf8'));
+const activeRecords = new Set(index.items.map(row => row.file + '.json'));
+for (const file of readdirSync('dist/store-data/records')) {
+  if (!activeRecords.has(file)) unlinkSync(join('dist/store-data/records', file));
+}
+for (const file of readdirSync('dist/store-data')) {
+  if (/^(?:index|search)-[a-f0-9]+\.json$/.test(file) && file !== filename && file !== index.search) {
+    unlinkSync(join('dist/store-data', file));
+  }
+}
 const rows = index.items.filter(p => p.status === 'published').sort((a,b) => Date.parse(b.createdAt)-Date.parse(a.createdAt));
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const itemUrl = p => 'item-' + encodeURIComponent(p.id) + '.html';

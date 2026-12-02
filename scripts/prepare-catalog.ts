@@ -23,7 +23,27 @@ for (const [name, map] of catalogs) {
   ordered.push(...map(JSON.parse(readFileSync('public/catalog/' + name + '.json', 'utf8').replace(/^\uFEFF/, ''))));
 }
 const products = new Map();
-for (const product of ordered) if (!products.has(product.id)) products.set(product.id, product);
+for (const product of ordered) {
+  if (products.has(product.id)) continue;
+  if (/^Individually handcrafted in Italy from supple full-grain calfskin/i.test(product.description)) {
+    // The same construction claims were supplied for unrelated handbags.
+    product.description = 'View the product photos for a closer look at this bag.';
+    product.details = product.details.filter(detail => !/handcraft|italian|florence|calfskin|lambskin|24\s*(?:k|karat)/i.test(detail));
+    product.material = 'Not specified';
+    product.lining = 'Not specified';
+    product.hardware = 'Not specified';
+  }
+  if (/^Artisanal luxury scarf crafted from 100% pure Mulberry silk twill/i.test(product.description)) {
+    product.description = 'View the product photos for a closer look at this scarf.';
+    product.material = 'Not specified';
+  }
+  if (product.id === 'scarf-burbery-bb-2-woollen-scarf-with-original-carrybag-31') {
+    product.title = 'BB-2 Scarf';
+    product.description = 'BB-2 scarf with carry bag.';
+    product.material = 'Not specified';
+  }
+  products.set(product.id, product);
+}
 const dir = mkdtempSync(join(tmpdir(), 'strawbelle-'));
 const file = join(dir, 'products.json');
 try {
