@@ -124,9 +124,9 @@ export const CheckoutModal: React.FC = () => {
       tax: cartTax,
       total: cartTotal,
       paymentMethod: paymentMethod,
-      paymentStatus: 'Paid' as const,
-      orderStatus: 'Confirmed' as const,
-      notes: `Order placed via ${paymentMethod} Concierge Protocol.`,
+      paymentStatus: 'Pending Concierge' as const,
+      orderStatus: 'Pending' as const,
+      notes: `Order details prepared for ${paymentMethod}. Awaiting confirmation.`,
     };
 
     const newOrd = createOrder(orderData);
@@ -602,13 +602,13 @@ export const CheckoutModal: React.FC = () => {
 
               <div>
                 <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#C6A56B]">
-                  Order Confirmed
+                  Order Details Ready
                 </span>
                 <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#1D1D1D] mt-1">
                   Thank You, {placedOrder.customer.fullName}
                 </h3>
                 <p className="text-xs text-neutral-500 mt-1.5 font-light leading-relaxed">
-                  Your luxury order has been registered with reference <span className="font-mono font-bold text-neutral-800">{placedOrder.orderNumber}</span> and transmitted to our atelier.
+                  Your order details were saved with reference <span className="font-mono font-bold text-neutral-800">{placedOrder.orderNumber}</span>. Send your details to Strawbelle to confirm availability, delivery, and payment.
                 </p>
               </div>
 

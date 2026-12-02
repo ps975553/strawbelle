@@ -61,7 +61,7 @@ export const ShopPage: React.FC = () => {
             {collection?.heading ?? 'All Creations'}
           </h1>
           <p className="text-[11px] sm:text-xs text-neutral-500 font-light max-w-md mx-auto mt-1">
-            {collection?.intro ?? 'Explore our handcrafted luxury pieces, designed for timeless elegance.'}
+            {collection?.intro ?? 'Explore handbags, fragrances, watches, and fashion accessories at Strawbelle.'}
           </p>
         </div>
 

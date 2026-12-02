@@ -10,12 +10,10 @@ export interface SocialOrderPayload {
   onToast?: (title: string, message: string, type?: 'success' | 'info' | 'error' | 'gold') => void;
 }
 
-export const getProductShareUrl = (productId: string): string => {
+export const getProductShareUrl = (productId: string, hasStaticPage = true): string => {
   const safeId = encodeURIComponent(productId);
-  if (typeof window !== 'undefined') {
-    return new URL('./#product-' + safeId, document.baseURI).href;
-  }
-  return `https://ps975553.github.io/strawbelle/#product-${safeId}`;
+  const path = hasStaticPage ? 'item-' + safeId + '.html' : './#product-' + safeId;
+  return new URL(path, typeof document === 'undefined' ? 'https://strawbelle.com/' : document.baseURI).href;
 };
 
 export const copyOrderTextToClipboard = async (text: string): Promise<boolean> => {

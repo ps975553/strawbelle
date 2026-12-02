@@ -60,9 +60,12 @@ function emit(file, title, description, content, image) {
   links.push(new URL(file,base).href);
 }
 const products = rows.map(row => JSON.parse(readFileSync('dist/store-data/records/'+row.file+'.json','utf8')));
+const titleCounts = new Map();
+for (const product of products) titleCounts.set(product.title, (titleCounts.get(product.title) || 0) + 1);
 for (const [i,p] of products.entries()) {
-  const description = 'View photos and shopping details for ' + p.title + ' at Strawbelle.';
-  emit(itemUrl(p), p.title + ' | STRAWBELLE', description,
+  const listingTitle = titleCounts.get(p.title) > 1 ? p.title + ' (' + (p.sku || p.id) + ')' : p.title;
+  const description = 'View photos and shopping details for ' + listingTitle + ' at Strawbelle.';
+  emit(itemUrl(p), listingTitle + ' | STRAWBELLE', description,
     '<a href="./">Home</a><h1>'+escape(p.title)+'</h1><p>$'+escape(p.price)+'</p><img src="'+escape(p.thumbnail)+'" alt="'+escape(p.title)+'" width="320"><p><a href="'+pageUrl(Math.floor(i/10)+1)+'">View collection</a></p>',p.thumbnail);
 }
 for (let start=0; start<products.length; start+=10) {

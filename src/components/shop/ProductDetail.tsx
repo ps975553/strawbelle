@@ -23,7 +23,7 @@ import {
   Scan
 } from 'lucide-react';
 import { ProductCard } from './ProductCard';
-import { orderViaWhatsApp, orderViaInstagram } from '../../utils/socialOrder';
+import { getProductShareUrl, orderViaWhatsApp, orderViaInstagram } from '../../utils/socialOrder';
 
 const photoStoryProductIds = new Set([
   'sb-1796046279301-153-91p38x', // Guchi Ophidia shoulder bag 827
@@ -117,7 +117,7 @@ export const ProductDetail: React.FC = () => {
 
   const handleShare = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href);
+      navigator.clipboard.writeText(getProductShareUrl(product.id, Boolean(row?.file && row.status === 'published')));
       showToast('Link Copied', 'Product link copied to clipboard.', 'gold');
     }
   };

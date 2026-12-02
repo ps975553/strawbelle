@@ -591,9 +591,6 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       id: `ord-${Date.now()}`,
       orderNumber: orderNum,
       createdAt: new Date().toISOString(),
-      trackingNumber: `SB-EXP-${Math.floor(10000000 + Math.random() * 90000000)}`,
-      courierName: 'DHL Express Worldwide',
-      estimatedDelivery: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     };
 
     setOrders((prev) => [newOrder, ...prev]);
@@ -604,7 +601,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           ? {
               ...c,
               totalOrders: c.totalOrders + 1,
-              totalSpent: c.totalSpent + newOrder.total,
+              totalSpent: c.totalSpent + (newOrder.paymentStatus === 'Paid' ? newOrder.total : 0),
             }
           : c
       )
@@ -725,12 +722,18 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   // Navigation helpers
   const navigateToProduct = (productId: string) => {
-    navigation.openProduct(productId);
+    const row = catalog.find(product => product.id === productId);
+    navigation.openProduct(productId, Boolean(row?.file && row.status === 'published'));
+  };
+
+  useEffect(() => {
+    const productId = navigation.selectedProductId;
+    if (!productId) return;
     setRecentlyViewed((prev) => {
       const filtered = prev.filter((id) => id !== productId);
       return [productId, ...filtered].slice(0, 8);
     });
-  };
+  }, [navigation.selectedProductId]);
 
   const navigateToCategory = (category: HandbagCategory) => {
     navigation.setSelectedCategoryFilter(category);

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { HandbagCategory } from '../types';
-import { collections } from './collections.mjs';
+import { collections, collectionPath } from './collections.mjs';
 
 type Page = 'home' | 'shop' | 'product-detail' | 'about' | 'contact' | 'privacy-policy' | 'return-policy';
 const sorts = ['newest', 'price-asc', 'price-desc', 'rating', 'discount'] as const;
@@ -134,9 +134,25 @@ export function useShopNavigation() {
     const key = replace ? current.current.key : newEntryKey();
     const y = replace ? window.scrollY : 0;
     const next = { route, key, hash, y };
-    const keepCollectionPath = /\/collections\/[^/]+\/$/.test(location.pathname)
-      && route.page === 'shop' && route.category === current.current.route.category;
-    const path = keepCollectionPath ? location.pathname : new URL('./', document.baseURI).pathname;
+    const shopRoot = new URL('./', document.baseURI);
+    const collection = route.page === 'shop' && route.category && Object.hasOwn(collections, route.category)
+      ? new URL(collectionPath(route.category), shopRoot)
+      : null;
+    if (collection && collection.pathname !== location.pathname) {
+      collection.search = location.search;
+      if (route.sort !== defaults.sort) collection.hash = hash;
+      location.assign(collection.href);
+      return;
+    }
+    const isCatalogPage = /\/shop-page-\d+\.html$/.test(location.pathname);
+    if (!collection && location.pathname !== shopRoot.pathname && (route.page !== 'shop' || !isCatalogPage)) {
+      const destination = route.page === 'shop' ? new URL('shop-page-1.html', shopRoot) : shopRoot;
+      destination.search = location.search;
+      destination.hash = hash;
+      location.assign(destination.href);
+      return;
+    }
+    const path = collection?.pathname ?? (route.page === 'shop' ? location.pathname : shopRoot.pathname);
     const url = path + location.search + hash;
     const state = { ...history.state, strawbelle: { key, hash, y } };
     if (replace) history.replaceState(state, '', url);
@@ -156,7 +172,17 @@ export function useShopNavigation() {
     setActiveView: (page: Page) => {
       if (current.current.route.page !== page && page !== 'product-detail') navigate({ ...defaults, page });
     },
-    openProduct: (product: string) => navigate({ ...defaults, page: 'product-detail', product }),
+    openProduct: (product: string, hasStaticPage: boolean) => {
+      if (!hasStaticPage) {
+        navigate({ ...defaults, page: 'product-detail', product });
+        return;
+      }
+      if (current.current.route.product === product) return;
+      savePosition();
+      const url = new URL('item-' + encodeURIComponent(product) + '.html', document.baseURI);
+      url.search = location.search;
+      location.assign(url.href);
+    },
     goBack: () => history.back(),
   };
 }

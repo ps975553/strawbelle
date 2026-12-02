@@ -21,7 +21,7 @@ export const Footer: React.FC = () => {
             </div>
 
             <p className="text-xs text-neutral-400 font-light leading-relaxed max-w-md">
-              Strawbelle is an independent luxury house specializing solely in the creation of peerless, handcrafted leather goods.
+              Browse handbags, fragrances, watches, sunglasses, scarves, and shoes at Strawbelle.
             </p>
             <div className="pt-3">
               <h4 className="text-xs font-bold uppercase tracking-wider text-[#F8F5F2]">Contact an Advisor</h4>
@@ -32,7 +32,7 @@ export const Footer: React.FC = () => {
             <div className="pt-3">
               <h4 className="text-xs font-bold uppercase tracking-wider text-[#F8F5F2]">Payment Methods</h4>
               <p className="mt-1 text-xs text-neutral-400 font-light leading-relaxed max-w-md">
-                To reduce taxes and keep prices affordable for buyers and waive other costs, we accept payment by Pay On Delivery and Bank Transfer. Please note that cash on delivery is not available for some postal codes; customers in these areas can pay by bank transfer.
+                Contact us before ordering to confirm the payment options available for your delivery address.
               </p>
             </div>
           </div>
