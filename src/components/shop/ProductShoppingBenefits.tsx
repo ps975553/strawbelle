@@ -44,7 +44,7 @@ export function ProductShoppingBenefits() {
     <section aria-label="Shopping benefits" className="product-benefits">
       <p className="product-benefits__viewers">
         <Eye aria-hidden="true" size={17} className="product-benefits__eye" />
-        <span>{viewerCount} {viewerCount === 1 ? 'person' : 'people'} viewing this (simulated estimate)</span>
+        <span>Estimated: {viewerCount} {viewerCount === 1 ? 'person' : 'people'} viewing this</span>
       </p>
       <ul className="product-benefits__list">
         {benefits.map(({ label, drawing }) => (
