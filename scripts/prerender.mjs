@@ -2,6 +2,10 @@
 import { readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 
+const base = new URL(process.env.SITE_URL || 'https://strawbelle.com/');
+if (/[?#]/.test(base.href)) throw new Error('SITE_URL must be a clean URL without a query or fragment.');
+if (!base.pathname.endsWith('/')) base.pathname += '/';
+
 const template = readFileSync('dist/index.html','utf8');
 const filename = readFileSync('src/generated/catalog.ts','utf8').match(/index-[a-f0-9]+\.json/)[0];
 const index = JSON.parse(readFileSync(join('dist/store-data',filename),'utf8'));
@@ -19,7 +23,6 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&am
 const itemUrl = p => 'item-' + encodeURIComponent(p.id) + '.html';
 const pageUrl = page => 'shop-page-' + page + '.html';
 const links = [];
-const base = new URL((process.env.SITE_URL || 'https://strawbelle.com/').replace(/\/?$/, '/'));
 function pageHead(file, title, description, schema, image) {
   const url = new URL(file,base).href;
   const metaImage = new URL(image || 'icons/strawbelle-180.png',base).href;
@@ -87,11 +90,13 @@ for (const name of readdirSync('dist/catalog')) {
 }
 console.log('Published HTML for '+products.length+' products and '+Math.ceil(products.length/10)+' catalog pages.');
 
-// Fail the Pages build if a sitemap entry lacks a corresponding canonical document.
+// Each static document is shared by its clean and query-tagged request URLs.
 for (const url of [base.href, ...links]) {
   const file = decodeURIComponent(url.slice(base.href.length)) || 'index.html';
   const html = readFileSync(join('dist',file),'utf8');
-  if (!html.includes('<link rel="canonical" href="'+escape(url)+'">') ||
+  const canonicals = [...html.matchAll(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi)];
+  if (canonicals.length !== 1 ||
+      canonicals[0][0] !== '<link rel="canonical" href="'+escape(url)+'">' ||
       html.includes('An application built with Google AI Studio.')) {
     throw new Error('Invalid search metadata for '+file);
   }
