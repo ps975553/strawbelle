@@ -10,10 +10,9 @@ type Route = {
   product: string | null;
   category: HandbagCategory | null;
   sort: Sort;
-  price: number;
   shopPage: number;
 };
-const defaults: Route = { page: 'home', product: null, category: null, sort: 'newest', price: 4000, shopPage: 1 };
+const defaults: Route = { page: 'home', product: null, category: null, sort: 'newest', shopPage: 1 };
 
 function parseRoute(hash: string): Route {
   if (hash.startsWith('#product-')) {
@@ -26,11 +25,9 @@ function parseRoute(hash: string): Route {
   if (page === 'shop') {
     const params = new URLSearchParams(query);
     const sort = params.get('sort') as Sort;
-    const price = Number(params.get('price'));
     return { ...defaults, page, category: params.get('category') as HandbagCategory | null,
       shopPage: Math.max(1, parseInt(params.get('page') || '1', 10) || 1),
-      sort: sorts.includes(sort) ? sort : defaults.sort,
-      price: price >= 500 && price <= 4000 ? price : defaults.price };
+      sort: sorts.includes(sort) ? sort : defaults.sort };
   }
   if (page === 'contact' || page === 'about' || page === 'privacy-policy' || page === 'return-policy') {
     return { ...defaults, page };
@@ -45,7 +42,6 @@ function routeHash(route: Route) {
   if (route.shopPage > 1) params.set('page', String(route.shopPage));
   if (route.category) params.set('category', route.category);
   if (route.sort !== defaults.sort) params.set('sort', route.sort);
-  if (route.price !== defaults.price) params.set('price', String(route.price));
   return '#' + route.page + (params.size ? '?' + params : '');
 }
 
@@ -148,14 +144,14 @@ export function useShopNavigation() {
     current.current = next;
     setEntry(next);
   }
-  function editShop(changes: Partial<Pick<Route, 'category' | 'sort' | 'price'>>) {
+  function editShop(changes: Partial<Pick<Route, 'category' | 'sort'>>) {
     const inShop = current.current.route.page === 'shop';
     navigate({ ...(inShop ? current.current.route : defaults), page: 'shop', shopPage: 1, ...changes }, inShop);
   }
   return {
     shopPage: entry.route.shopPage, entryKey: entry.key, activeView: entry.route.page, selectedProductId: entry.route.product, selectedCategoryFilter: entry.route.category,
-    sortBy: entry.route.sort, priceLimit: entry.route.price,
-    setSortBy: (sort: Sort) => editShop({ sort }), setPriceLimit: (price: number) => editShop({ price }),
+    sortBy: entry.route.sort,
+    setSortBy: (sort: Sort) => editShop({ sort }),
     setSelectedCategoryFilter: (category: HandbagCategory | null) => editShop({ category }),
     setActiveView: (page: Page) => {
       if (current.current.route.page !== page && page !== 'product-detail') navigate({ ...defaults, page });
