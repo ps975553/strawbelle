@@ -24,6 +24,7 @@ function pageHead(file, title, description, schema, image) {
   const url = new URL(file,base).href;
   const metaImage = new URL(image || 'icons/strawbelle-180.png',base).href;
   const tags = [
+    '<link rel="preload" as="fetch" crossorigin="anonymous" href="./store-data/'+escape(filename)+'">',
     '<link rel="canonical" href="'+escape(url)+'">',
     '<meta property="og:url" content="'+escape(url)+'">',
     '<meta property="og:image" content="'+escape(metaImage)+'">',

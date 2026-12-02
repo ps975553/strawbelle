@@ -271,7 +271,8 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         if (Array.isArray(idbCart)) {
           setCart(idbCart);
         }
-        if (Array.isArray(idbWishlist) && !wishlistEdited.current) {
+        // A reload can interrupt the IndexedDB write after localStorage has saved.
+        if (Array.isArray(idbWishlist) && !wishlistEdited.current && safeGetItem('wishlist', null) === null) {
           if (
             idbWishlist.length === 2 &&
             idbWishlist.includes('sb-prod-01') &&

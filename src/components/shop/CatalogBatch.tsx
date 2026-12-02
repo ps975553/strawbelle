@@ -14,8 +14,16 @@ export function useRecords(rows: Listing[]) {
     const missing = rows.filter(row => !cache.has(row));
     if (missing.length) {
       setFailed('');
-      Promise.all(missing.map(async row => [row, await recordFor(row)] as const)).then(entries => {
-        if (current) setCache(previous => new Map([...previous,...entries]));
+      const pending = missing.map(async row => [row, await recordFor(row)] as const);
+      const leading = missing[0] === rows[0] && missing.length > 2 ? 2 : pending.length;
+      const publish = (batch: typeof pending) => Promise.all(batch).then(entries => {
+        if (current && entries.length) setCache(previous => new Map([...previous, ...entries]));
+      }).catch(() => { if (current) setFailed(key); });
+      const first = publish(pending.slice(0, leading));
+      // Fetch together but publish the lower rows after the first cards.
+      const rest = Promise.all(pending.slice(leading));
+      void Promise.all([first, rest]).then(([, entries]) => {
+        if (current && entries.length) setCache(previous => new Map([...previous, ...entries]));
       }).catch(() => { if (current) setFailed(key); });
     }
     return () => { current = false; };
