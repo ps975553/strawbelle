@@ -1,3 +1,4 @@
+import { collections, matchesCollection } from '../../utils/collections.mjs';
 import { BatchEnd, useProductPages } from './CatalogBatch';
 import { FREE_DELIVERY_MESSAGE } from '../../utils/shipping';
 import React, { useState, useMemo } from 'react';
@@ -31,27 +32,8 @@ export const ShopPage: React.FC = () => {
       .filter((p) => {
         if (p.status !== 'published') return false;
 
-        if (
-          selectedCategoryFilter === 'Women Perfume' ||
-          selectedCategoryFilter === 'Ladies Watch' ||
-          selectedCategoryFilter === 'Ladies Sunglasses' ||
-          selectedCategoryFilter === 'Luxury Scarves' ||
-          selectedCategoryFilter === 'Shoes'
-        ) {
-          if (p.category !== selectedCategoryFilter) return false;
-        } else if (selectedCategoryFilter === 'Handbag') {
-          const productType = `${p.collection} ${p.category}`.toLowerCase();
-          if (
-            productType.includes('perfume') ||
-            productType.includes('fragrance') ||
-            productType.includes('watch') ||
-            productType.includes('sunglasses') ||
-            productType.includes('shoe') ||
-            productType.includes('scarf') ||
-            productType.includes('scarves')
-          ) {
-            return false;
-          }
+        if (selectedCategoryFilter && Object.hasOwn(collections, selectedCategoryFilter)) {
+          if (!matchesCollection(p, selectedCategoryFilter)) return false;
         } else if (selectedCategoryFilter && p.collection !== selectedCategoryFilter && p.category !== selectedCategoryFilter) {
           return false;
         }
@@ -80,6 +62,10 @@ export const ShopPage: React.FC = () => {
     history.replaceState({ ...history.state, catalogWindow: { key: searchKey, count: batch.count } }, '');
   }, [searchKey, batch.count]);
 
+  const collection = /\/collections\/[^/]+(?:\/index\.html|\/)?$/.test(location.pathname) && selectedCategoryFilter
+    ? collections[selectedCategoryFilter as keyof typeof collections]
+    : undefined;
+
   const activeFiltersCount =
     (selectedCategoryFilter ? 1 : 0) +
     (priceLimit < 4000 ? 1 : 0);
@@ -93,10 +79,10 @@ export const ShopPage: React.FC = () => {
             Boutique Collection
           </span>
           <h1 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-[#1D1D1D] mt-0.5">
-            All Creations
+            {collection?.heading ?? 'All Creations'}
           </h1>
           <p className="text-[11px] sm:text-xs text-neutral-500 font-light max-w-md mx-auto mt-1">
-            Explore our handcrafted luxury pieces, designed for timeless elegance.
+            {collection?.intro ?? 'Explore our handcrafted luxury pieces, designed for timeless elegance.'}
           </p>
         </div>
 

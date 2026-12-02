@@ -6,7 +6,7 @@
     <title>Strawbelle | Handbags and Fashion Accessories</title>
     <script>
       // Hash links share this document. Only the home view needs the first slide.
-      if ((!location.hash || location.hash === '#home') && /\/(?:index\.html)?$/.test(location.pathname)) {
+      if ((!location.hash || location.hash === '#home') && /\/(?:index\.html)?$/.test(location.pathname) && !document.querySelector('base')) {
         const banner = document.createElement('link');
         banner.rel = 'preload';
         banner.as = 'image';

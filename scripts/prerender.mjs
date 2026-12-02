@@ -1,6 +1,7 @@
 // Emit real, linked HTML documents so visitors and crawlers can browse without JavaScript.
-import { readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, unlinkSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { collections, collectionPath, matchesCollection } from '../src/utils/collections.mjs';
 
 const base = new URL(process.env.SITE_URL || 'https://strawbelle.com/');
 if (/[?#]/.test(base.href)) throw new Error('SITE_URL must be a clean URL without a query or fragment.');
@@ -43,12 +44,14 @@ function pageHead(file, title, description, schema, image) {
     .replace('</head>',()=>tags.join('\n')+'\n</head>');
 }
 const store = new URL('#store',base).href;
+const collectionLinks = Object.keys(collections)
+  .map(category => '<a href="'+collectionPath(category)+'">'+escape(category)+'</a>');
 writeFileSync('dist/index.html',pageHead('', 'Strawbelle | Handbags and Fashion Accessories',
   'Explore the Strawbelle catalog of handbags and fashion accessories. Browse collections, product photos and details.',
   {'@context':'https://schema.org','@graph':[
     {'@type':'OnlineStore','@id':store,name:'Strawbelle',url:base.href,logo:new URL('icons/strawbelle-180.png',base).href},
     {'@type':'WebSite',name:'Strawbelle',url:base.href,inLanguage:'en',publisher:{'@id':store}}
-  ]}));
+  ]}).replace('</noscript>', '<nav aria-label="Shop by category">'+collectionLinks.join(' ')+'</nav></noscript>'));
 writeFileSync('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+new URL('sitemap.xml',base).href+'\n');
 function emit(file, title, description, content, image) {
   const html = pageHead(file,title,description,null,image)
@@ -70,16 +73,32 @@ for (let start=0; start<products.length; start+=10) {
   emit(pageUrl(n),'All Creations – Page '+n+' | STRAWBELLE','Explore the Strawbelle collection, page '+n+'.',
     '<a href="./">Home</a><h1>All Creations</h1><ol start="'+(start+1)+'">'+items+'</ol><nav>'+prev+next+'</nav>');
 }
-const categories = ['Handbag','Women Perfume','Ladies Watch','Ladies Sunglasses','Luxury Scarves','Shoes'];
-const collectionLinks = [];
-for (const category of categories) {
-  const matches = products.filter(p => category === 'Handbag'
-    ? !/perfume|fragrance|watch|sunglasses|shoe|scarf|scarves/i.test(p.collection + ' ' + p.category)
-    : p.category === category);
-  const url = 'collection-' + category.toLowerCase().replaceAll(' ','-') + '.html';
-  emit(url, category + ' | STRAWBELLE', category + ' at Strawbelle.',
-    '<a href="./">Home</a><h1>'+escape(category)+'</h1><ul>'+matches.map(p=>'<li><a href="'+itemUrl(p)+'">'+escape(p.title)+'</a></li>').join('')+'</ul>');
-  collectionLinks.push('<a href="'+url+'">'+escape(category)+'</a>');
+for (const [category, collection] of Object.entries(collections)) {
+  const matches = products.filter(product => matchesCollection(product, category));
+  const path = collectionPath(category).slice(2);
+  const canonical = new URL(path, base).href;
+  const listId = canonical + '#products';
+  const schema = {'@context':'https://schema.org','@graph':[
+    {'@type':'CollectionPage',name:collection.heading,description:collection.description,url:canonical,mainEntity:{'@id':listId}},
+    {'@type':'BreadcrumbList',itemListElement:[base.href,canonical].map((item,index) => ({
+      '@type':'ListItem',position:index+1,name:index ? collection.heading : 'Home',item,
+    }))},
+    {'@type':'ItemList','@id':listId,itemListElement:matches.map((product,index) => ({
+      '@type':'ListItem',position:index+1,url:new URL(itemUrl(product),base).href,
+    }))},
+  ]};
+  const html = pageHead(path, collection.heading + ' | Strawbelle', collection.description, schema,
+    'store-data/media/'+collection.image+'.webp')
+    .replace(/<div id="root">[\s\S]*?(?=\s*<\/body>)/,
+      '<div id="root"><main><a href="./">Home</a><h1>'+escape(collection.heading)+'</h1><p>'+escape(collection.intro)
+      +'</p><ul>'+matches.map(product=>'<li><a href="'+itemUrl(product)+'">'+escape(product.title)+'</a></li>').join('')
+      +'</ul><nav aria-label="Shop by category">'+collectionLinks.join(' ')+'</nav></main></div>');
+  mkdirSync(join('dist',path), {recursive:true});
+  const nestedHtml = html.replace('<head>', '<head><base href="../../">');
+  writeFileSync(join('dist',path,'index.html'),nestedHtml);
+  // Retain existing bookmarks and consolidate the old URL into the new canonical.
+  writeFileSync(join('dist','collection-'+category.toLowerCase().replaceAll(' ','-')+'.html'),html);
+  links.push(canonical);
 }
 const firstPage = join('dist',pageUrl(1));
 writeFileSync(firstPage,readFileSync(firstPage,'utf8').replace('</main>','<nav>'+collectionLinks.join(' · ')+'</nav></main>'));
@@ -92,7 +111,8 @@ console.log('Published HTML for '+products.length+' products and '+Math.ceil(pro
 
 // Each static document is shared by its clean and query-tagged request URLs.
 for (const url of [base.href, ...links]) {
-  const file = decodeURIComponent(url.slice(base.href.length)) || 'index.html';
+  const path = decodeURIComponent(url.slice(base.href.length));
+  const file = !path || path.endsWith('/') ? path + 'index.html' : path;
   const html = readFileSync(join('dist',file),'utf8');
   const canonicals = [...html.matchAll(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi)];
   if (canonicals.length !== 1 ||

@@ -1,29 +1,13 @@
 import { HandbagFaq } from './HandbagFaq';
 import React from 'react';
-import { useStore } from '../../context/StoreContext';
+import { collectionPath, collections } from '../../utils/collections.mjs';
 import type { HandbagCategory } from '../../types';
 import { HeroBanner } from './HeroBanner';
 import { FeaturedSection } from './FeaturedSection';
 
-const categories: HandbagCategory[] = ['Handbag', 'Women Perfume', 'Ladies Watch', 'Ladies Sunglasses', 'Luxury Scarves', 'Shoes'];
-const categoryImages: Partial<Record<HandbagCategory, string>> = {
-  Handbag: './store-data/media/handbag-category.webp',
-  'Women Perfume': './store-data/media/women-perfume-category.webp',
-  'Ladies Watch': './store-data/media/rose-gold-crystal-studded-watch.webp',
-  'Ladies Sunglasses': './store-data/media/ladies-sunglasses-category.webp',
-  'Luxury Scarves': './store-data/media/luxury-scarves-category.webp',
-  Shoes: './store-data/media/shoes-category.webp',
-};
+const categories = Object.keys(collections) as HandbagCategory[];
 
 export const HomePage: React.FC = () => {
-  const { navigateToCategory } = useStore();
-
-  const handleCategoryClick = (event: React.MouseEvent<HTMLAnchorElement>, category: HandbagCategory) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    event.preventDefault();
-    navigateToCategory(category);
-  };
-
   return (
     <div className="bg-[#F8F5F2] min-h-screen">
       <HeroBanner />
@@ -42,21 +26,19 @@ export const HomePage: React.FC = () => {
             {categories.map((category) => (
               <div key={category} className="flex flex-col items-center gap-2">
                 <a
-                  href={'./collection-' + category.toLowerCase().replaceAll(' ', '-') + '.html'}
-                  onClick={event => handleCategoryClick(event, category)}
+                  href={collectionPath(category) + location.search}
                   className="inline-flex items-center justify-center min-h-10 rounded-full border border-neutral-200 bg-[#F8F5F2] px-4 py-2 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#1D1D1D] transition-colors hover:border-[#C6A56B] hover:text-[#C6A56B]"
                 >
                   {category}
                 </a>
-                {categoryImages[category] && (
+                {(
                   <a
-                  href={'./collection-' + category.toLowerCase().replaceAll(' ', '-') + '.html'}
-                  onClick={event => handleCategoryClick(event, category)}
+                  href={collectionPath(category) + location.search}
                     aria-label={`Explore ${category}`}
                     className="h-[85px] w-[85px] overflow-hidden rounded-lg border border-neutral-200 bg-[#1D1D1D] shadow-sm transition-transform hover:scale-[1.02]"
                   >
                     <img
-                      src={categoryImages[category]}
+                      src={'./store-data/media/' + collections[category].image + '.webp'}
                       alt={`${category} category`}
                       className="h-full w-full object-contain"
                       loading="lazy"

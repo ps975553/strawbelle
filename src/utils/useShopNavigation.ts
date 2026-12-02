@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { HandbagCategory } from '../types';
+import { collections } from './collections.mjs';
 
 type Page = 'home' | 'shop' | 'product-detail' | 'about' | 'contact' | 'privacy-policy' | 'return-policy';
 const sorts = ['newest', 'price-asc', 'price-desc', 'rating', 'discount'] as const;
@@ -56,7 +57,9 @@ function readEntry() {
   const file = location.pathname.split('/').pop() || '';
   const page = /^shop-page-(\d+)\.html$/.exec(file);
   const category = /^collection-([a-z-]+)\.html$/.exec(file);
-  const categoryName = category?.[1].split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
+  const nestedSlug = /\/collections\/([a-z-]+)(?:\/index\.html|\/)?$/.exec(location.pathname)?.[1];
+  const categoryName = Object.entries(collections).find(([, value]) => value.slug === nestedSlug)?.[0]
+    ?? category?.[1].split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
   const item = /^item-(.+)\.html$/.exec(file);
   const hash = location.hash || (item ? '#product-' + item[1] : categoryName ? '#shop?category=' + encodeURIComponent(categoryName) : page ? '#shop?page=' + page[1] : '');
   const saved = history.state?.strawbelle;
@@ -135,7 +138,10 @@ export function useShopNavigation() {
     const key = replace ? current.current.key : newEntryKey();
     const y = replace ? window.scrollY : 0;
     const next = { route, key, hash, y };
-    const url = new URL('./', location.href).pathname + location.search + hash;
+    const keepCollectionPath = /\/collections\/[^/]+\/$/.test(location.pathname)
+      && route.page === 'shop' && route.category === current.current.route.category;
+    const path = keepCollectionPath ? location.pathname : new URL('./', document.baseURI).pathname;
+    const url = path + location.search + hash;
     const state = { ...history.state, strawbelle: { key, hash, y } };
     if (replace) history.replaceState(state, '', url);
     else history.pushState(state, '', url);

@@ -13,11 +13,7 @@ export interface SocialOrderPayload {
 export const getProductShareUrl = (productId: string): string => {
   const safeId = encodeURIComponent(productId);
   if (typeof window !== 'undefined') {
-    const origin = window.location.origin;
-    const pathname = window.location.pathname.endsWith('/')
-      ? window.location.pathname
-      : `${window.location.pathname}/`;
-    return `${origin}${pathname}#product-${safeId}`;
+    return new URL('./#product-' + safeId, document.baseURI).href;
   }
   return `https://ps975553.github.io/strawbelle/#product-${safeId}`;
 };
