@@ -114,6 +114,12 @@ for (const url of [base.href, ...links]) {
   const path = decodeURIComponent(url.slice(base.href.length));
   const file = !path || path.endsWith('/') ? path + 'index.html' : path;
   const html = readFileSync(join('dist',file),'utf8');
+  const headingMarkup = html.replace(/<!--[\s\S]*?-->|<(script|style|template|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
+  const headings = [...headingMarkup.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1\s*>/gi)];
+  const headingText = headings[0]?.[1].replace(/<[^>]*>|&(?:nbsp|#0*160|#x0*a0);/gi, '').trim();
+  if (headings.length !== 1 || (headingMarkup.match(/<h1\b/gi) || []).length !== 1 || !headingText) {
+    throw new Error('Expected one non-empty H1 in '+file);
+  }
   const canonicals = [...html.matchAll(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi)];
   if (canonicals.length !== 1 ||
       canonicals[0][0] !== '<link rel="canonical" href="'+escape(url)+'">' ||
@@ -121,4 +127,4 @@ for (const url of [base.href, ...links]) {
     throw new Error('Invalid search metadata for '+file);
   }
 }
-console.log('Verified '+(links.length+1)+' canonical documents.');
+console.log('Verified canonical URLs and H1 headings for '+(links.length+1)+' documents.');
