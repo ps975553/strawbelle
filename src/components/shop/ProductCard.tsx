@@ -12,18 +12,35 @@ interface ProductCardProps {
 const CardPhoto: React.FC<ProductCardProps> = ({product, priority}) => {
   const [attempt, setAttempt] = React.useState(0);
   const [loaded, setLoaded] = React.useState(false);
+  const placeholder = React.useRef<HTMLSpanElement>(null);
+  const [nearViewport, setNearViewport] = React.useState(false);
+  React.useEffect(() => {
+    if (priority || !placeholder.current) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setNearViewport(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setNearViewport(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '250px' });
+    observer.observe(placeholder.current);
+    return () => observer.disconnect();
+  }, [priority]);
   const sources = [product.thumbnail, product.thumbnailLarge, ...(product.galleryImages || [])].filter((src,i,all) => !!src && all.indexOf(src) === i);
   const src = sources[attempt];
   if (!src) return <span className="text-xs text-neutral-600" role="img" aria-label={product.title}>Photo unavailable</span>;
   return <>
-    {!loaded && <span aria-hidden="true" className="absolute inset-2 rounded-lg bg-gradient-to-r from-[#F8F5F2] via-white to-[#F8F5F2] motion-safe:animate-pulse" />}
-      <img src={src}
+    {!loaded && <span ref={placeholder} aria-hidden="true" className="absolute inset-2 rounded-lg bg-gradient-to-r from-[#F8F5F2] via-white to-[#F8F5F2] motion-safe:animate-pulse" />}
+      {(priority || nearViewport) && <img src={src}
       srcSet={attempt === 0 && product.thumbnailLarge ? product.thumbnail + ' 320w, ' + product.thumbnailLarge + ' 640w' : undefined}
       sizes="(max-width: 639px) 45vw, (max-width: 1023px) 30vw, 280px"
       alt={product.title} referrerPolicy="no-referrer" loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : 'auto'} decoding="async"
       onLoad={() => setLoaded(true)} onError={() => { setLoaded(false); setAttempt(i => i + 1); }}
-      className="relative w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" />
+      className="relative w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" />}
   </>;
 }
 

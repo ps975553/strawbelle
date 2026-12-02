@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
 import './ProductShoppingBenefits.css';
-import { Eye } from 'lucide-react';
 
 const benefits = [
   {
@@ -31,15 +30,8 @@ const benefits = [
 ];
 
 export function ProductShoppingBenefits() {
-  // Of 20 equal slots, 14 show zero and the last six show one through six.
-  const [viewerCount] = useState(() => Math.max(0, Math.floor(Math.random() * 20) - 13));
-
   return (
     <section aria-label="Shopping benefits" className="product-benefits">
-      <p className="product-benefits__viewers">
-        <Eye aria-hidden="true" size={17} className="product-benefits__eye" />
-        {viewerCount} people viewing this
-      </p>
       <ul className="product-benefits__list">
         {benefits.map(({ label, drawing }) => (
           <li key={label}>

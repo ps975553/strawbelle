@@ -11,18 +11,43 @@ const itemUrl = p => 'item-' + encodeURIComponent(p.id) + '.html';
 const pageUrl = page => 'shop-page-' + page + '.html';
 const links = [];
 const base = new URL((process.env.SITE_URL || 'https://strawbelle.com/').replace(/\/?$/, '/'));
-function emit(file, title, description, content) {
-  const html = template.replace('<title>STRAWBELLE</title>','<title>'+escape(title)+'</title>')
-    .replaceAll('An application built with Google AI Studio.', escape(description))
-    .replace('property="og:title" content="STRAWBELLE"', 'property="og:title" content="'+escape(title)+'"')
+function pageHead(file, title, description, schema, image) {
+  const url = new URL(file,base).href;
+  const metaImage = new URL(image || 'icons/strawbelle-180.png',base).href;
+  const tags = [
+    '<link rel="canonical" href="'+escape(url)+'">',
+    '<meta property="og:url" content="'+escape(url)+'">',
+    '<meta property="og:image" content="'+escape(metaImage)+'">',
+    '<meta property="og:site_name" content="Strawbelle">',
+    '<meta name="twitter:title" content="'+escape(title)+'">',
+    '<meta name="twitter:description" content="'+escape(description)+'">',
+    '<meta name="twitter:image" content="'+escape(metaImage)+'">',
+  ];
+  if (schema) tags.push('<script type="application/ld+json">'+JSON.stringify(schema).replaceAll('<','\\u003c')+'</script>');
+  return template.replace(/<title>[^<]*<\/title>/,()=>'<title>'+escape(title)+'</title>')
+    .replace(/(property="og:title" content=")[^"]*/,(_,attr)=>attr+escape(title))
+    .replace(/((?:name="description"|property="og:description") content=")[^"]*/g,(_,attr)=>attr+escape(description))
+    .replace('</head>',()=>tags.join('\n')+'\n</head>');
+}
+const store = new URL('#store',base).href;
+writeFileSync('dist/index.html',pageHead('', 'Strawbelle | Handbags and Fashion Accessories',
+  'Explore the Strawbelle catalog of handbags and fashion accessories. Browse collections, product photos and details.',
+  {'@context':'https://schema.org','@graph':[
+    {'@type':'OnlineStore','@id':store,name:'Strawbelle',url:base.href,logo:new URL('icons/strawbelle-180.png',base).href},
+    {'@type':'WebSite',name:'Strawbelle',url:base.href,inLanguage:'en',publisher:{'@id':store}}
+  ]}));
+writeFileSync('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+new URL('sitemap.xml',base).href+'\n');
+function emit(file, title, description, content, image) {
+  const html = pageHead(file,title,description,null,image)
     .replace(/<div id="root">[\s\S]*?(?=\s*<\/body>)/, '<div id="root"><main class="max-w-7xl mx-auto px-4 py-6">'+content+'</main></div>')
   writeFileSync(join('dist',file),html);
   links.push(new URL(file,base).href);
 }
 const products = rows.map(row => JSON.parse(readFileSync('dist/store-data/records/'+row.file+'.json','utf8')));
 for (const [i,p] of products.entries()) {
-  emit(itemUrl(p), p.title + ' | STRAWBELLE', p.description,
-    '<a href="./">Home</a><h1>'+escape(p.title)+'</h1><p>$'+escape(p.price)+'</p><p>'+escape(p.description)+'</p><img src="'+escape(p.thumbnail)+'" alt="'+escape(p.title)+'" width="320" loading="lazy"><p><a href="'+pageUrl(Math.floor(i/10)+1)+'">View collection</a></p>');
+  const description = 'View photos and shopping details for ' + p.title + ' at Strawbelle.';
+  emit(itemUrl(p), p.title + ' | STRAWBELLE', description,
+    '<a href="./">Home</a><h1>'+escape(p.title)+'</h1><p>$'+escape(p.price)+'</p><img src="'+escape(p.thumbnail)+'" alt="'+escape(p.title)+'" width="320"><p><a href="'+pageUrl(Math.floor(i/10)+1)+'">View collection</a></p>',p.thumbnail);
 }
 for (let start=0; start<products.length; start+=10) {
   const n=start/10+1;
@@ -51,3 +76,14 @@ for (const name of readdirSync('dist/catalog')) {
   if (/^(?:strawbelle_|perfumes_catalog_|lady_watches_catalog_).*\.json$/.test(name)) unlinkSync(join('dist/catalog',name));
 }
 console.log('Published HTML for '+products.length+' products and '+Math.ceil(products.length/10)+' catalog pages.');
+
+// Fail the Pages build if a sitemap entry lacks a corresponding canonical document.
+for (const url of [base.href, ...links]) {
+  const file = decodeURIComponent(url.slice(base.href.length)) || 'index.html';
+  const html = readFileSync(join('dist',file),'utf8');
+  if (!html.includes('<link rel="canonical" href="'+escape(url)+'">') ||
+      html.includes('An application built with Google AI Studio.')) {
+    throw new Error('Invalid search metadata for '+file);
+  }
+}
+console.log('Verified '+(links.length+1)+' canonical documents.');

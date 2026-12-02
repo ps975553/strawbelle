@@ -4,7 +4,7 @@ import { Header } from './components/common/Header';
 import { Footer } from './components/common/Footer';
 
 import { FloatingContact } from './components/common/FloatingContact';
-import { HomePage } from './components/home/HomePage';
+const HomePage = lazy(() => import('./components/home/HomePage').then(m => ({ default: m.HomePage })));
 import { ArrowLeft } from 'lucide-react';
 
 const SearchModal = lazy(() => import('./components/common/SearchModal').then(m => ({ default: m.SearchModal })));
