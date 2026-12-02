@@ -10,8 +10,9 @@ type Route = {
   category: HandbagCategory | null;
   sort: Sort;
   price: number;
+  shopPage: number;
 };
-const defaults: Route = { page: 'home', product: null, category: null, sort: 'newest', price: 4000 };
+const defaults: Route = { page: 'home', product: null, category: null, sort: 'newest', price: 4000, shopPage: 1 };
 
 function parseRoute(hash: string): Route {
   if (hash.startsWith('#product-')) {
@@ -26,6 +27,7 @@ function parseRoute(hash: string): Route {
     const sort = params.get('sort') as Sort;
     const price = Number(params.get('price'));
     return { ...defaults, page, category: params.get('category') as HandbagCategory | null,
+      shopPage: Math.max(1, parseInt(params.get('page') || '1', 10) || 1),
       sort: sorts.includes(sort) ? sort : defaults.sort,
       price: price >= 500 && price <= 4000 ? price : defaults.price };
   }
@@ -39,6 +41,7 @@ function routeHash(route: Route) {
   if (route.page === 'home') return '';
   if (route.page === 'product-detail') return '#product-' + encodeURIComponent(route.product!);
   const params = new URLSearchParams();
+  if (route.shopPage > 1) params.set('page', String(route.shopPage));
   if (route.category) params.set('category', route.category);
   if (route.sort !== defaults.sort) params.set('sort', route.sort);
   if (route.price !== defaults.price) params.set('price', String(route.price));
@@ -50,7 +53,12 @@ function newEntryKey() {
 }
 
 function readEntry() {
-  const hash = location.hash;
+  const file = location.pathname.split('/').pop() || '';
+  const page = /^shop-page-(\d+)\.html$/.exec(file);
+  const category = /^collection-([a-z-]+)\.html$/.exec(file);
+  const categoryName = category?.[1].split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
+  const item = /^item-(.+)\.html$/.exec(file);
+  const hash = location.hash || (item ? '#product-' + item[1] : categoryName ? '#shop?category=' + encodeURIComponent(categoryName) : page ? '#shop?page=' + page[1] : '');
   const saved = history.state?.strawbelle;
   const match = saved?.hash === hash;
   return { route: parseRoute(hash), hash, key: match ? saved.key as string : newEntryKey(),
@@ -127,7 +135,7 @@ export function useShopNavigation() {
     const key = replace ? current.current.key : newEntryKey();
     const y = replace ? window.scrollY : 0;
     const next = { route, key, hash, y };
-    const url = location.pathname + location.search + hash;
+    const url = new URL('./', location.href).pathname + location.search + hash;
     const state = { ...history.state, strawbelle: { key, hash, y } };
     if (replace) history.replaceState(state, '', url);
     else history.pushState(state, '', url);
@@ -136,10 +144,10 @@ export function useShopNavigation() {
   }
   function editShop(changes: Partial<Pick<Route, 'category' | 'sort' | 'price'>>) {
     const inShop = current.current.route.page === 'shop';
-    navigate({ ...(inShop ? current.current.route : defaults), page: 'shop', ...changes }, inShop);
+    navigate({ ...(inShop ? current.current.route : defaults), page: 'shop', shopPage: 1, ...changes }, inShop);
   }
   return {
-    activeView: entry.route.page, selectedProductId: entry.route.product, selectedCategoryFilter: entry.route.category,
+    shopPage: entry.route.shopPage, entryKey: entry.key, activeView: entry.route.page, selectedProductId: entry.route.product, selectedCategoryFilter: entry.route.category,
     sortBy: entry.route.sort, priceLimit: entry.route.price,
     setSortBy: (sort: Sort) => editShop({ sort }), setPriceLimit: (price: number) => editShop({ price }),
     setSelectedCategoryFilter: (category: HandbagCategory | null) => editShop({ category }),

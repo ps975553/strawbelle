@@ -2,6 +2,7 @@ export type HandbagCategory =
   | 'Handbag'
   | 'Totes'
   | 'Crossbody'
+  | 'Shoulder' // Legacy catalog category
   | 'Shoulder Bags'
   | 'Clutches'
   | 'Top-Handle'
@@ -40,6 +41,7 @@ export interface Product {
   oldPrice?: number;
   discountPercentage?: number;
   thumbnail: string;
+  thumbnailLarge?: string;
   galleryImages: string[];
   colors: ProductColor[];
   description: string;

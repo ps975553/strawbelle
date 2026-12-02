@@ -1,3 +1,5 @@
+import { readJson } from '../../utils/catalogInventory';
+import { useProductPages, BatchEnd } from '../shop/CatalogBatch';
 import React, { useState, useMemo } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { Search, X, ArrowRight, ShoppingBag, MessageCircle, Instagram } from 'lucide-react';
@@ -7,7 +9,7 @@ export const SearchModal: React.FC = () => {
   const {
     isSearchOpen,
     setIsSearchOpen,
-    products,
+    catalog, searchFile, catalogReady,
     formatPrice,
     navigateToProduct,
     addToCart,
@@ -16,20 +18,28 @@ export const SearchModal: React.FC = () => {
 
   const [query, setQuery] = useState('');
 
-  const filteredResults = useMemo(() => {
-    return products.filter((p) => {
-      const q = query.toLowerCase().trim();
-      const matchesQuery =
-        !q ||
-        p.title.toLowerCase().includes(q) ||
-        p.description.toLowerCase().includes(q) ||
-        p.material.toLowerCase().includes(q) ||
-        p.colors.some((c) => c.name.toLowerCase().includes(q));
-
-      return matchesQuery;
-    });
-  }, [products, query]);
-
+  const term = React.useDeferredValue(query.trim().toLowerCase());
+  const [terms, setTerms] = useState<Record<string,string> | null>(null);
+  const [searchFailed, setSearchFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  React.useEffect(() => {
+    if (!term || !searchFile || terms) return;
+    let live = true;
+    setSearchFailed(false);
+    readJson<Record<string,string>>('./store-data/' + searchFile).then(words => {
+      if (live) setTerms(words);
+    }).catch(() => { if (live) setSearchFailed(true); });
+    return () => { live = false; };
+  }, [Boolean(term), searchFile, terms, attempt]);
+  const filteredResults = useMemo(() => catalog.filter(p => {
+    if (!term) return true;
+    if ('title' in p && !p.file) {
+      const local = p as import('../../types').Product;
+      return [local.title,local.description,local.material,...local.colors.map(c => c.name)].join('\n').toLowerCase().includes(term);
+    }
+    return terms?.[p.id]?.includes(term);
+  }), [catalog,term,terms]);
+  const batch = useProductPages(filteredResults, term);
   if (!isSearchOpen) return null;
 
   const handleSelectProduct = (id: string) => {
@@ -81,7 +91,9 @@ export const SearchModal: React.FC = () => {
             {query && <span>Filtering for &quot;{query}&quot;</span>}
           </div>
 
-          {filteredResults.length === 0 ? (
+          {term && searchFailed ? <button onClick={() => setAttempt(n => n + 1)}>Retry search</button> :
+           term && !terms ? <p role="status">Searching…</p> :
+           catalogReady && filteredResults.length === 0 ? (
             <div className="py-12 text-center">
               <p className="font-serif text-lg text-neutral-700 font-semibold">No creations matched your search</p>
               <p className="text-xs text-neutral-400 mt-1 max-w-sm mx-auto">
@@ -98,7 +110,7 @@ export const SearchModal: React.FC = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredResults.map((product) => (
+              {batch.products.map((product) => (
                 <div
                   key={product.id}
                   className="bg-white rounded-2xl p-3 border border-neutral-200/80 hover:border-[#C6A56B]/60 hover:shadow-lg transition-all duration-200 flex flex-col justify-between group"
@@ -109,7 +121,7 @@ export const SearchModal: React.FC = () => {
                   >
                     <div className="aspect-[4/3] rounded-xl overflow-hidden bg-neutral-100 relative mb-3">
                       <img
-                        src={product.thumbnail}
+                        src={product.thumbnail} loading="lazy" decoding="async"
                         alt={product.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         referrerPolicy="no-referrer"
@@ -190,6 +202,7 @@ export const SearchModal: React.FC = () => {
               ))}
             </div>
           )}
+          <BatchEnd batch={batch} />
         </div>
       </div>
     </div>

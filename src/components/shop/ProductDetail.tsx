@@ -1,3 +1,4 @@
+import { BatchStatus, useRecords } from './CatalogBatch';
 import { HandbagBrandStory } from './HandbagBrandStory';
 import { ProductShoppingBenefits } from './ProductShoppingBenefits';
 import { FREE_DELIVERY_MESSAGE } from '../../utils/shipping';
@@ -32,7 +33,7 @@ const photoStoryProductIds = new Set([
 export const ProductDetail: React.FC = () => {
   const {
     selectedProductId,
-    products,
+    catalog,
     formatPrice,
     addToCart,
     isInWishlist,
@@ -42,7 +43,11 @@ export const ProductDetail: React.FC = () => {
     showToast
   } = useStore();
 
-  const product = products.find((p) => p.id === selectedProductId);
+  const row = catalog.find(p => p.id === selectedProductId);
+  const detail = useRecords(row ? [row] : []);
+  const product = detail.products[0];
+  const related = useRecords(row ? catalog.filter(p => p.category === row.category && p.id !== row.id).slice(0,4) : []);
+  const relatedProducts = related.products;
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -83,6 +88,7 @@ export const ProductDetail: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleKeyDown]);
 
+  if (detail.error || detail.busy) return <BatchStatus batch={detail} />;
   if (!product) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-20 text-center">
@@ -116,9 +122,6 @@ export const ProductDetail: React.FC = () => {
     }
   };
 
-  const relatedProducts = products
-    .filter((p) => p.category === product.category && p.id !== product.id)
-    .slice(0, 4);
 
   return (
     <div className="bg-[#F8F5F2] min-h-screen py-6 sm:py-10">
@@ -126,7 +129,7 @@ export const ProductDetail: React.FC = () => {
         {/* Breadcrumb Navigation */}
         <nav aria-label="Breadcrumb" className="flex items-center text-xs font-semibold text-neutral-500 mb-6 uppercase tracking-wider">
           <a
-            href={window.location.pathname + window.location.search}
+            href="./"
             onClick={(event) => {
               if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
@@ -144,8 +147,11 @@ export const ProductDetail: React.FC = () => {
           <div className="lg:col-span-7 space-y-4">
             {/* Main Stage Container with Full Size / Uncropped Display */}
             <div className="relative aspect-square sm:aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden bg-[#FAF8F5] border border-neutral-200 group flex items-center justify-center p-2 sm:p-6">
+              <picture className="contents">
+                {/-original\.(?:jpg|png|webp|gif)$/.test(currentMediaUrl) && <source media="(max-width: 640px)" srcSet={currentMediaUrl.replace(/-original\.(?:jpg|png|webp|gif)$/,'-640.webp')} />}
               <img
                 src={currentMediaUrl}
+                decoding="async" fetchPriority="high"
                 alt={product.title}
                 onClick={() => setIsLightboxOpen(true)}
                 className={`w-full h-full cursor-zoom-in transition-all duration-300 ${
@@ -153,6 +159,7 @@ export const ProductDetail: React.FC = () => {
                 }`}
                 referrerPolicy="no-referrer"
               />
+              </picture>
 
               {/* Badges Overlay */}
               {product.category !== 'Women Perfume' && product.category !== 'Ladies Watch' && product.discountPercentage && product.discountPercentage > 0 ? (
@@ -213,7 +220,7 @@ export const ProductDetail: React.FC = () => {
                   }`}
                 >
                   <img
-                    src={img}
+                    src={img.replace(/-original\.(?:jpg|png|webp|gif)$/, '-320.webp')} loading="lazy" decoding="async"
                     alt=""
                     className="w-full h-full object-contain"
                     referrerPolicy="no-referrer"
@@ -243,7 +250,7 @@ export const ProductDetail: React.FC = () => {
                     <Share2 className="w-4 h-4" />
                   </button>
                   <button
-                    onClick={() => toggleWishlist(product.id)}
+                    onClick={() => toggleWishlist(product.id, product.title)}
                     className="p-2 rounded-full bg-white border border-neutral-200 hover:text-rose-500 transition-colors"
                     title="Save to Wishlist"
                   >
@@ -367,6 +374,7 @@ export const ProductDetail: React.FC = () => {
         </div>
 
         {/* Related Handbags Section */}
+        <BatchStatus batch={related} />
         {relatedProducts.length > 0 && (
           <div className="mt-12 pt-8 border-t border-neutral-300">
             <div className="text-center mb-6">
@@ -507,7 +515,7 @@ export const ProductDetail: React.FC = () => {
                   }`}
                 >
                   <img
-                    src={img}
+                    src={img.replace(/-original\.(?:jpg|png|webp|gif)$/, '-320.webp')} loading="lazy" decoding="async"
                     alt=""
                     className="w-full h-full object-contain"
                     referrerPolicy="no-referrer"

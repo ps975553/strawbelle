@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useRecords, BatchStatus } from '../shop/CatalogBatch';
+import React, { useMemo, useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { ProductCard } from '../shop/ProductCard';
 import { ArrowRight } from 'lucide-react';
@@ -13,43 +14,16 @@ const shuffleProducts = <T,>(items: T[]): T[] => {
 };
 
 export const FeaturedSection: React.FC = () => {
-  const { products, setActiveView, setSelectedCategoryFilter } = useStore();
+  const { catalog: products, setActiveView, setSelectedCategoryFilter } = useStore();
   const [activeTab, setActiveTab] = useState<'featured' | 'bestsellers' | 'new'>('featured');
 
-  // Pick a fresh random set once per homepage load/refresh.
-  // Keeping the IDs in a ref prevents the set from changing on ordinary re-renders.
-  const randomFeaturedIdsRef = useRef<string[]>([]);
-  const [randomFeaturedIds, setRandomFeaturedIds] = useState<string[]>([]);
+  const eligible = useMemo(() => products.filter(p => p.status === 'published' &&
+    !['Women Perfume','Ladies Watch','Ladies Sunglasses','Luxury Scarves'].includes(p.category)), [products]);
+  const featured = useMemo(() => shuffleProducts<import('../../utils/catalogInventory').Listing>(eligible).slice(0,8), [eligible]);
+  const filteredProducts = activeTab === 'featured' ? featured :
+    eligible.filter(p => activeTab === 'bestsellers' ? p.bestSeller : p.isNewArrival);
 
-  useEffect(() => {
-    if (randomFeaturedIdsRef.current.length > 0) return;
-
-    const publishedProducts = products.filter(
-      (p) => p.status === 'published' && p.category !== 'Women Perfume' && p.category !== 'Ladies Watch' && p.category !== 'Ladies Sunglasses' && p.category !== 'Luxury Scarves'
-    );
-    if (publishedProducts.length === 0) return;
-
-    const ids = shuffleProducts(publishedProducts).map((p) => p.id);
-    randomFeaturedIdsRef.current = ids;
-    setRandomFeaturedIds(ids);
-  }, [products]);
-
-  const randomFeaturedProducts = randomFeaturedIds
-    .map((id) => products.find((p) => p.id === id))
-    .filter(
-      (p): p is typeof products[number] =>
-        Boolean(p && p.status === 'published' && p.category !== 'Women Perfume' && p.category !== 'Ladies Watch' && p.category !== 'Ladies Sunglasses' && p.category !== 'Luxury Scarves')
-    );
-
-  const filteredProducts =
-    activeTab === 'featured'
-      ? randomFeaturedProducts
-      : products.filter((p) => {
-          if (p.status !== 'published' || p.category === 'Women Perfume' || p.category === 'Ladies Watch' || p.category === 'Ladies Sunglasses' || p.category === 'Luxury Scarves') return false;
-          if (activeTab === 'bestsellers') return p.bestSeller;
-          if (activeTab === 'new') return p.isNewArrival;
-          return true;
-        });
+  const batch = useRecords(filteredProducts.slice(0, 8));
 
   const handleViewAll = () => {
     setSelectedCategoryFilter(null);
@@ -97,20 +71,21 @@ export const FeaturedSection: React.FC = () => {
 
         {/* Product Cards Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
-          {filteredProducts.slice(0, 8).map((product) => (
+          {batch.products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
 
+        <BatchStatus batch={batch} />
         {/* Bottom CTA */}
         <div className="mt-4 sm:mt-8 text-center">
-          <button
-            onClick={handleViewAll}
+          <a href="./shop-page-1.html"
+            onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); handleViewAll(); } }}
             className="inline-flex items-center gap-1.5 sm:gap-2 px-5 py-2 sm:px-6 sm:py-2.5 bg-[#1D1D1D] hover:bg-[#C6A56B] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] rounded-lg sm:rounded-xl shadow-sm transition-all duration-300 group"
           >
             <span>View All Creations</span>
             <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-1 transition-transform" />
-          </button>
+          </a>
         </div>
       </div>
     </section>

@@ -6,3 +6,7 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Generated from the product sources before Vite runs.
+public/store-data/
+src/generated/catalog.ts

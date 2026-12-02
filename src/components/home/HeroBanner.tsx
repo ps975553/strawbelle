@@ -98,6 +98,8 @@ export const HeroBanner: React.FC = () => {
         ) : (
           <img
             src={current.imageUrl}
+            srcSet={activeSlide !== 1 ? current.imageUrl.replace('./banners/','./store-data/media/').replace('.webp','-mobile.webp') + ' 800w, ' + current.imageUrl + ' 1800w' : undefined}
+            sizes="100vw" fetchPriority="high" loading="eager" decoding="async"
             alt={activeSlide === 2 ? 'Strawbelle exclusive welcome offer' : 'Strawbelle premium handbag collection'}
             className="w-full h-full object-cover opacity-70 scale-105 transition-all duration-700"
             referrerPolicy="no-referrer"

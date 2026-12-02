@@ -6,9 +6,28 @@ import { orderViaWhatsApp, orderViaInstagram } from '../../utils/socialOrder';
 
 interface ProductCardProps {
   product: Product;
+  priority?: boolean;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
+const CardPhoto: React.FC<ProductCardProps> = ({product, priority}) => {
+  const [attempt, setAttempt] = React.useState(0);
+  const [loaded, setLoaded] = React.useState(false);
+  const sources = [product.thumbnail, product.thumbnailLarge, ...(product.galleryImages || [])].filter((src,i,all) => !!src && all.indexOf(src) === i);
+  const src = sources[attempt];
+  if (!src) return <span className="text-xs text-neutral-600" role="img" aria-label={product.title}>Photo unavailable</span>;
+  return <>
+    {!loaded && <span aria-hidden="true" className="absolute inset-2 rounded-lg bg-gradient-to-r from-[#F8F5F2] via-white to-[#F8F5F2] motion-safe:animate-pulse" />}
+      <img src={src}
+      srcSet={attempt === 0 && product.thumbnailLarge ? product.thumbnail + ' 320w, ' + product.thumbnailLarge + ' 640w' : undefined}
+      sizes="(max-width: 639px) 45vw, (max-width: 1023px) 30vw, 280px"
+      alt={product.title} referrerPolicy="no-referrer" loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'} decoding="async"
+      onLoad={() => setLoaded(true)} onError={() => { setLoaded(false); setAttempt(i => i + 1); }}
+      className="relative w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" />
+  </>;
+}
+
+export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = false }) => {
   const {
     formatPrice,
     addToCart,
@@ -47,7 +66,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
   const handleToggleWishlist = (e: React.MouseEvent) => {
     e.stopPropagation();
-    toggleWishlist(product.id);
+    toggleWishlist(product.id, product.title);
   };
 
   return (
@@ -58,14 +77,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       <div>
         {/* Visual Frame */}
         <div className="aspect-square rounded-lg sm:rounded-xl overflow-hidden bg-[#FAF8F5] relative flex items-center justify-center p-2 sm:p-2.5">
-          <img
-            src={product.thumbnail}
-            alt={product.title}
-            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-            referrerPolicy="no-referrer"
-            loading="lazy"
-            decoding="async"
-          />
+          <CardPhoto key={product.thumbnail} product={product} priority={priority} />
 
           {/* Badges Overlay */}
           <div className="absolute top-1.5 left-1.5 flex flex-col gap-1 z-10 pointer-events-none">
@@ -153,7 +165,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           </div>
 
           <h3 className="font-serif text-xs sm:text-sm font-semibold text-[#1D1D1D] group-hover:text-[#C6A56B] transition-colors line-clamp-3 break-words whitespace-normal leading-snug min-h-[3.75rem]">
-            {product.title}
+            <a href={'./item-' + encodeURIComponent(product.id) + '.html'} onClick={event => {
+              event.stopPropagation();
+              if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+              event.preventDefault(); navigateToProduct(product.id);
+            }}>{product.title}</a>
           </h3>
         </div>
       </div>

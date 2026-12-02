@@ -1,8 +1,9 @@
+import { useRecords } from '../shop/CatalogBatch';
 import React from 'react';
 import { useStore } from '../../context/StoreContext';
 
 export const LookbookPage: React.FC = () => {
-  const { products, navigateToProduct } = useStore();
+  const { catalog, navigateToProduct } = useStore();
 
   const looks = [
     {
@@ -39,6 +40,7 @@ export const LookbookPage: React.FC = () => {
     }
   ];
 
+  const {products} = useRecords(catalog.filter(p => looks.some(look => look.featuredProductId === p.id)));
   return (
     <div className="bg-[#F8F5F2] min-h-screen py-12 sm:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">

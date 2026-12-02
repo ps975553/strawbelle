@@ -1,3 +1,4 @@
+import { BatchEnd, useProductPages } from './CatalogBatch';
 import { FREE_DELIVERY_MESSAGE } from '../../utils/shipping';
 import React, { useState, useMemo } from 'react';
 import { useStore } from '../../context/StoreContext';
@@ -10,7 +11,7 @@ import {
 
 export const ShopPage: React.FC = () => {
   const {
-    products,
+    catalog: products, catalogReady, shopPage, entryKey,
     selectedCategoryFilter,
     setSelectedCategoryFilter,
     sortBy, setSortBy, priceLimit, setPriceLimit,
@@ -69,6 +70,15 @@ export const ShopPage: React.FC = () => {
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
       });
   }, [products, selectedCategoryFilter, priceLimit, sortBy]);
+
+  const searchKey = JSON.stringify([entryKey, shopPage, selectedCategoryFilter, priceLimit, sortBy]);
+  const offset = (shopPage - 1) * 10;
+  const savedWindow = history.state?.catalogWindow;
+  const batch = useProductPages(filteredProducts.slice(offset), searchKey,
+    savedWindow?.key === searchKey ? savedWindow.count : 10);
+  React.useEffect(() => {
+    history.replaceState({ ...history.state, catalogWindow: { key: searchKey, count: batch.count } }, '');
+  }, [searchKey, batch.count]);
 
   const activeFiltersCount =
     (selectedCategoryFilter ? 1 : 0) +
@@ -222,7 +232,7 @@ export const ShopPage: React.FC = () => {
             )}
 
             {/* Product Cards */}
-            {filteredProducts.length === 0 ? (
+            {catalogReady && filteredProducts.length === 0 ? (
               <div className="bg-white rounded-2xl p-8 text-center border border-neutral-200 space-y-3">
                 <p className="font-serif text-lg font-bold text-[#1D1D1D]">
                   No items meet your filter criteria
@@ -239,11 +249,13 @@ export const ShopPage: React.FC = () => {
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-                {filteredProducts.map((p) => (
-                  <ProductCard key={p.id} product={p} />
+                {batch.products.map((p, i) => (
+                  <ProductCard key={p.id} product={p} priority={i < 2} />
                 ))}
               </div>
             )}
+            <BatchEnd batch={batch} nextPage={!selectedCategoryFilter && priceLimit === 4000 && sortBy === 'newest'
+              ? shopPage + Math.ceil(batch.count / 10) : undefined} />
           </div>
         </div>
       </div>

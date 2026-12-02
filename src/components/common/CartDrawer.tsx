@@ -1,3 +1,4 @@
+import { useRecords } from '../shop/CatalogBatch';
 import React, { useEffect, useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import {
@@ -18,7 +19,7 @@ export const CartDrawer: React.FC = () => {
     isCartOpen,
     setIsCartOpen,
     cart,
-    products,
+    catalog: products,
     addToCart,
     removeFromCart,
     updateCartQuantity,
@@ -40,7 +41,7 @@ export const CartDrawer: React.FC = () => {
 
   const [couponInput, setCouponInput] = useState('');
   const [couponError, setCouponError] = useState('');
-  const [suggestedProducts, setSuggestedProducts] = useState<Product[]>([]);
+
   const discountedSubtotal = Math.max(0, cartSubtotal - cartDiscount);
   const amountForFreeDelivery = Math.max(0, (FREE_SHIPPING_THRESHOLD_USD * 100 + 1 - Math.round(discountedSubtotal * 100)) / 100);
   const freeDeliveryProgress = cartShipping > 0 ? Math.min(99, (discountedSubtotal / FREE_SHIPPING_THRESHOLD_USD) * 100) : 100;
@@ -51,8 +52,8 @@ export const CartDrawer: React.FC = () => {
     return savings + Math.max(0, originalPrice - currentPrice) * quantity;
   }, 0);
 
-  useEffect(() => {
-    if (!isCartOpen) return;
+  const suggestedRows = React.useMemo(() => {
+    if (!isCartOpen) return [];
 
     const cartProductIds = new Set(cart.map((item) => item.product.id));
     const availableProducts = products.filter(
@@ -62,9 +63,10 @@ export const CartDrawer: React.FC = () => {
       const randomIndex = Math.floor(Math.random() * (index + 1));
       [availableProducts[index], availableProducts[randomIndex]] = [availableProducts[randomIndex], availableProducts[index]];
     }
-    setSuggestedProducts(availableProducts.slice(0, 3));
+    return availableProducts.slice(0, 3);
   }, [isCartOpen, products, cart]);
 
+  const { products: suggestedProducts } = useRecords(suggestedRows);
   if (!isCartOpen) return null;
 
   const handleApplyCoupon = (e: React.FormEvent) => {
@@ -182,7 +184,7 @@ export const CartDrawer: React.FC = () => {
                       aria-label={`View ${item.product?.title}`}
                       className="w-20 h-24 rounded-xl overflow-hidden bg-[#FAF8F5] shrink-0 border border-neutral-200/80 flex items-center justify-center p-1.5"
                     >
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={item.product?.thumbnail || ''}
                         alt={item.product?.title || 'Handbag'}
                         className="w-full h-full object-contain"

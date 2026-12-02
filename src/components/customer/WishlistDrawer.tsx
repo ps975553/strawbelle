@@ -1,3 +1,4 @@
+import { BatchStatus, useRecords } from '../shop/CatalogBatch';
 import React from 'react';
 import { useStore } from '../../context/StoreContext';
 import { Heart, X, ShoppingBag, Trash2, ArrowRight, MessageCircle, Instagram } from 'lucide-react';
@@ -8,7 +9,7 @@ export const WishlistDrawer: React.FC = () => {
     isWishlistOpen,
     setIsWishlistOpen,
     wishlist,
-    products,
+    catalog,
     toggleWishlist,
     addToCart,
     formatPrice,
@@ -17,9 +18,10 @@ export const WishlistDrawer: React.FC = () => {
     showToast
   } = useStore();
 
+  const batch = useRecords(catalog.filter(p => wishlist.includes(p.id)));
   if (!isWishlistOpen) return null;
 
-  const wishlistProducts = products.filter((p) => wishlist.includes(p.id));
+  const wishlistProducts = batch.products;
 
   const handleMoveToBag = (product: any) => {
     addToCart(product);
@@ -51,7 +53,7 @@ export const WishlistDrawer: React.FC = () => {
                 {wishlist.length}
               </span>
             </div>
-            <button
+            <button aria-label="Close wishlist"
               onClick={() => setIsWishlistOpen(false)}
               className="p-2 text-neutral-400 hover:text-neutral-700 rounded-full hover:bg-neutral-100 transition-colors"
             >
@@ -61,7 +63,7 @@ export const WishlistDrawer: React.FC = () => {
 
           {/* List */}
           <div className="flex-1 overflow-y-auto no-scrollbar p-6 space-y-4">
-            {wishlistProducts.length === 0 ? (
+            {batch.busy || batch.error ? <BatchStatus batch={batch}/> : wishlistProducts.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-4">
                 <div className="w-16 h-16 rounded-full bg-white border border-neutral-200 flex items-center justify-center text-neutral-300">
                   <Heart className="w-8 h-8" />
@@ -93,7 +95,7 @@ export const WishlistDrawer: React.FC = () => {
                     className="w-20 h-24 rounded-xl overflow-hidden bg-[#FAF8F5] shrink-0 cursor-pointer border border-neutral-200/80 flex items-center justify-center p-1.5"
                   >
                     <img
-                      src={product.thumbnail}
+                      src={product.thumbnail} loading="lazy" decoding="async"
                       alt={product.title}
                       className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                       referrerPolicy="no-referrer"

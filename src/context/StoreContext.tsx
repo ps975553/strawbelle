@@ -1,5 +1,5 @@
 import { useShopNavigation } from '../utils/useShopNavigation';
-import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import {
   Product,
   CartItem,
@@ -16,7 +16,6 @@ import {
   HandbagCategory
 } from '../types';
 import {
-  INITIAL_PRODUCTS,
   INITIAL_COUPONS,
   INITIAL_HOMEPAGE_CONFIG,
   INITIAL_CUSTOMERS,
@@ -29,13 +28,9 @@ import {
   safeSetItem,
   safeRemoveItem,
   pruneLegacyStorage,
-  idbGet,
-  idbSet,
-  saveProductsPersistently
+  idbGet
 } from '../utils/storage';
-import { mapLadyWatchCatalog, mapWomenPerfumeCatalog, mapLadiesSunglassesCatalog, mapLuxuryScarvesCatalog } from '../utils/perfumeCatalog';
-import { mapHandbagCatalog } from '../utils/handbagCatalog';
-import { mapShoesCatalog } from '../utils/shoesCatalog';
+import { recordFor, useCatalogInventory } from '../utils/catalogInventory';
 import { calculateShippingCharge } from '../utils/shipping';
 
 export interface ToastMessage {
@@ -54,7 +49,11 @@ const CURRENCY_CONFIGS: Record<Currency, CurrencyConfig> = {
 
 interface StoreContextType extends ReturnType<typeof useShopNavigation> {
   // Products & Collections
-  products: Product[];
+  catalog: ReturnType<typeof useCatalogInventory>['catalog'];
+  catalogReady: boolean;
+  catalogError: boolean;
+  retryCatalog: () => void;
+  searchFile?: string;
   collections: typeof COLLECTIONS_DATA;
   addProduct: (product: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>) => void;
   updateProduct: (id: string, updates: Partial<Product>) => void;
@@ -77,7 +76,7 @@ interface StoreContextType extends ReturnType<typeof useShopNavigation> {
   cartCount: number;
   
   wishlist: string[];
-  toggleWishlist: (productId: string) => void;
+  toggleWishlist: (productId: string, title?: string) => void;
   isInWishlist: (productId: string) => boolean;
   
   // Coupons & Checkout
@@ -152,76 +151,8 @@ const StoreContext = createContext<StoreContextType | undefined>(undefined);
 
 export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [isHydrated, setIsHydrated] = useState(false);
-  const supplementalCatalogRef = useRef<Product[]>([]);
-
-  const isCatalogCategoryProduct = (product: Partial<Product>): boolean => {
-    const classification = `${product.category || ''} ${product.collection || ''}`.toLowerCase();
-    return /perfume|fragrance|\bwatches?\b|sunglasses|scarf|scarves|shawl|\bshoes?\b/.test(classification) ||
-      /^SB-HANDBAG-/i.test(product.sku || '');
-  };
-
-  const productIdentity = (product: Partial<Product>): string => {
-    const title = typeof product.title === 'string'
-      ? product.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
-      : '';
-    const thumbnail = typeof product.thumbnail === 'string' ? product.thumbnail : '';
-    return title && thumbnail ? `${title}\u0000${thumbnail}` : '';
-  };
-
-  const mergeWithInitialProducts = (
-    stored: Product[] | null | undefined,
-    supplementalProducts = supplementalCatalogRef.current
-  ): Product[] => {
-    const baseProducts = [...INITIAL_PRODUCTS, ...supplementalProducts];
-    const storedProducts = Array.isArray(stored)
-      ? stored.filter((product) => product && typeof product.id === 'string')
-      : [];
-    const storedById = new Map(storedProducts.map((product) => [product.id, product]));
-    const baseIds = new Set<string>();
-    const baseIdentities = new Set<string>();
-    const mergedBase: Product[] = [];
-
-    baseProducts.forEach((product) => {
-      if (baseIds.has(product.id)) return;
-      baseIds.add(product.id);
-      const saved = storedById.get(product.id);
-      const merged = saved
-        ? isCatalogCategoryProduct(product)
-          ? {
-              ...product,
-              ...saved,
-              id: product.id,
-              title: product.title,
-              slug: product.slug,
-              collection: product.collection,
-              category: product.category,
-              thumbnail: product.thumbnail,
-              galleryImages: product.galleryImages,
-            }
-          : { ...product, ...saved }
-        : product;
-      mergedBase.push(merged);
-      const identity = productIdentity(product);
-      if (identity) baseIdentities.add(identity);
-    });
-
-    const extraProducts: Product[] = [];
-    const extraIds = new Set<string>();
-    storedProducts.forEach((product) => {
-      if (baseIds.has(product.id) || extraIds.has(product.id) || isCatalogCategoryProduct(product)) return;
-      const identity = productIdentity(product);
-      if (identity && baseIdentities.has(identity)) return;
-      extraIds.add(product.id);
-      if (identity) baseIdentities.add(identity);
-      extraProducts.push(product);
-    });
-
-    return [...mergedBase, ...extraProducts];
-  };
-
-  const [products, setProducts] = useState<Product[]>(() => {
-    return mergeWithInitialProducts(safeGetItem<Product[]>('products', null));
-  });
+  const inventory = useCatalogInventory();
+  const { catalog, saveChanges, setAllProducts } = inventory;
 
   const [cart, setCart] = useState<CartItem[]>(() => {
     const parsed = safeGetItem<CartItem[]>('cart', []);
@@ -259,6 +190,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
     return Array.isArray(loaded) ? loaded : [];
   });
+  const wishlistEdited = React.useRef(false);
 
   const [coupons, setCoupons] = useState<Coupon[]>(() => {
     return safeGetItem<Coupon[]>('coupons', INITIAL_COUPONS);
@@ -319,7 +251,6 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     const hydrateFromStorage = async () => {
       try {
         const [
-          idbProducts,
           idbCart,
           idbWishlist,
           idbOrders,
@@ -328,7 +259,6 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           idbMedia,
           idbCustomers,
         ] = await Promise.all([
-          idbGet<Product[]>('products'),
           idbGet<CartItem[]>('cart'),
           idbGet<string[]>('wishlist'),
           idbGet<Order[]>('orders'),
@@ -338,15 +268,10 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           idbGet<Customer[]>('customers'),
         ]);
 
-        if (Array.isArray(idbProducts) && idbProducts.length > 0) {
-          setProducts(mergeWithInitialProducts(idbProducts));
-        } else {
-          setProducts((prev) => mergeWithInitialProducts(prev));
-        }
         if (Array.isArray(idbCart)) {
           setCart(idbCart);
         }
-        if (Array.isArray(idbWishlist)) {
+        if (Array.isArray(idbWishlist) && !wishlistEdited.current) {
           if (
             idbWishlist.length === 2 &&
             idbWishlist.includes('sb-prod-01') &&
@@ -381,52 +306,6 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     hydrateFromStorage();
   }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const fetchCatalog = async (
-      path: string,
-      mapCatalog: (catalog: unknown) => Product[]
-    ): Promise<Product[]> => {
-      try {
-        const response = await fetch(path);
-        return response.ok ? mapCatalog(await response.json()) : [];
-      } catch {
-        return [];
-      }
-    };
-
-    const loadProductCatalogs = async () => {
-      const catalogGroups = await Promise.all([
-        fetchCatalog('./catalog/strawbelle_handbags_catalog_2026-11-09.json', mapHandbagCatalog),
-        fetchCatalog('./catalog/strawbelle_handbags_catalog_2026-11-11.json', mapHandbagCatalog),
-        fetchCatalog('./catalog/strawbelle_handbags_catalog_2026-11-30.json', mapHandbagCatalog),
-        fetchCatalog('./catalog/perfumes_catalog_all_2026-11-07.json', mapWomenPerfumeCatalog),
-        fetchCatalog('./catalog/lady_watches_catalog_all_2026-11-07.json', mapLadyWatchCatalog),
-        fetchCatalog('./catalog/strawbelle_ladies_sunglasses_all_2026-11-07.json', mapLadiesSunglassesCatalog),
-        fetchCatalog('./catalog/strawbelle_luxury_scarves_all_2026-11-07.json', mapLuxuryScarvesCatalog),
-        fetchCatalog('./catalog/strawbelle_womens_shoes_catalog_23_items.json', mapShoesCatalog),
-      ]);
-      if (cancelled) return;
-
-      const catalogProducts = catalogGroups.flat();
-      if (catalogProducts.length === 0) return;
-
-      supplementalCatalogRef.current = catalogProducts;
-      setProducts((current) => mergeWithInitialProducts(current, catalogProducts));
-    };
-
-    void loadProductCatalogs();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const setAllProducts = (newProducts: Product[]) => {
-    saveProductsPersistently(newProducts);
-    setProducts(newProducts);
-  };
 
   // Modals
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -463,11 +342,6 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   };
 
   // Sync state to local storage and IndexedDB only AFTER initial hydration completes
-  useEffect(() => {
-    if (!isHydrated) return;
-    safeSetItem('products', products);
-  }, [products, isHydrated]);
-
   useEffect(() => {
     if (!isHydrated) return;
     safeSetItem('cart', cart);
@@ -516,25 +390,27 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       rating: productData.rating || 5.0,
       stock: productData.stock ?? 10,
     };
-    setProducts((prev) => [newProduct, ...prev]);
+    saveChanges({ [newId]: newProduct });
     showToast('Handbag Added', `"${newProduct.title}" is now in the boutique.`, 'gold');
   };
 
-  const updateProduct = (id: string, updates: Partial<Product>) => {
-    setProducts((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, ...updates, updatedAt: new Date().toISOString() } : p))
-    );
+  const updateProduct = async (id: string, updates: Partial<Product>) => {
+    const row = catalog.find(p => p.id === id);
+    if (!row) return;
+    saveChanges({ [id]: { ...await recordFor(row), ...updates, updatedAt: new Date().toISOString() } });
     showToast('Collection Updated', 'Handbag details updated successfully.', 'info');
   };
 
-  const deleteProduct = (id: string) => {
-    const target = products.find((p) => p.id === id);
-    setProducts((prev) => prev.filter((p) => p.id !== id));
+  const deleteProduct = async (id: string) => {
+    const row = catalog.find(p => p.id === id);
+    const target = row && await recordFor(row);
+    saveChanges({ [id]: null });
     showToast('Handbag Removed', `"${target?.title || 'Product'}" has been deleted.`, 'info');
   };
 
-  const duplicateProduct = (id: string) => {
-    const original = products.find((p) => p.id === id);
+  const duplicateProduct = async (id: string) => {
+    const row = catalog.find(p => p.id === id);
+    const original = row && await recordFor(row);
     if (!original) return;
     const copyId = `sb-prod-${Date.now().toString(36)}`;
     const copy: Product = {
@@ -546,7 +422,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
-    setProducts((prev) => [copy, ...prev]);
+    saveChanges({ [copy.id]: copy });
     showToast('Handbag Duplicated', `Created copy of "${original.title}".`, 'info');
   };
 
@@ -653,18 +529,13 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const cartCount = cart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
 
   // Wishlist
-  const toggleWishlist = (productId: string) => {
-    setWishlist((prev) => {
-      const exists = prev.includes(productId);
-      const product = products.find((p) => p.id === productId);
-      if (exists) {
-        showToast('Removed from Wishlist', product?.title || 'Handbag', 'info');
-        return prev.filter((id) => id !== productId);
-      } else {
-        showToast('Saved to Wishlist', product?.title || 'Handbag', 'gold');
-        return [...prev, productId];
-      }
-    });
+  const toggleWishlist = (productId: string, title = 'Handbag') => {
+    const exists = wishlist.includes(productId);
+    const next = exists ? wishlist.filter(id => id !== productId) : [...wishlist, productId];
+    wishlistEdited.current = true;
+    safeSetItem('wishlist', next);
+    setWishlist(next);
+    showToast(exists ? 'Removed from Wishlist' : 'Saved to Wishlist', title, exists ? 'info' : 'gold');
   };
 
   const isInWishlist = (productId: string) => wishlist.includes(productId);
@@ -738,16 +609,13 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       )
     );
 
-    setProducts((prev) =>
-      prev.map((p) => {
-        const matchingItem = newOrder.items.find((it) => it.productId === p.id);
-        if (matchingItem) {
-          return { ...p, stock: Math.max(0, p.stock - matchingItem.quantity) };
-        }
-        return p;
-      })
-    );
-
+    const stockChanges: Record<string, Product> = {};
+    for (const item of cart) {
+      const id = item.product.id;
+      const currentStock = stockChanges[id]?.stock ?? catalog.find(p => p.id === id)?.stock ?? item.product.stock;
+      stockChanges[id] = { ...item.product, stock: Math.max(0, currentStock - item.quantity) };
+    }
+    saveChanges(stockChanges);
     clearCart();
     return newOrder;
   };
@@ -890,7 +758,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     safeRemoveItem('media');
     safeRemoveItem('customers');
 
-    setProducts(mergeWithInitialProducts(INITIAL_PRODUCTS));
+    saveChanges({}, true);
     setCoupons(INITIAL_COUPONS);
     setOrders(INITIAL_ORDERS);
     setCustomers(INITIAL_CUSTOMERS);
@@ -901,9 +769,9 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     showToast('Store Reset', 'Restored default luxury handbag collection and settings.', 'gold');
   };
 
-  const exportStoreData = () => {
+  const exportStoreData = async () => {
     const backup = {
-      products,
+      products: await Promise.all(catalog.map(recordFor)),
       coupons,
       orders,
       customers,
@@ -925,7 +793,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     try {
       const parsed = JSON.parse(jsonData);
       if (parsed.products && Array.isArray(parsed.products)) {
-        setProducts(parsed.products);
+        setAllProducts(parsed.products);
       }
       if (parsed.coupons && Array.isArray(parsed.coupons)) {
         setCoupons(parsed.coupons);
@@ -950,7 +818,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   return (
     <StoreContext.Provider
       value={{
-        products,
+        ...inventory,
         collections: COLLECTIONS_DATA,
         addProduct,
         updateProduct,
