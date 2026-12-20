@@ -138,22 +138,19 @@ export function useShopNavigation() {
     const collection = route.page === 'shop' && route.category && Object.hasOwn(collections, route.category)
       ? new URL(collectionPath(route.category), shopRoot)
       : null;
-    if (collection && collection.pathname !== location.pathname) {
-      collection.search = location.search;
-      if (route.sort !== defaults.sort) collection.hash = hash;
-      location.assign(collection.href);
-      return;
-    }
-    const isCatalogPage = /\/shop-page-\d+\.html$/.test(location.pathname);
-    if (!collection && location.pathname !== shopRoot.pathname && (route.page !== 'shop' || !isCatalogPage)) {
-      const destination = route.page === 'shop' ? new URL('shop-page-1.html', shopRoot) : shopRoot;
+    // Load the document that owns the title and canonical for this catalog page.
+    const destination = collection ?? (route.page === 'shop'
+      ? new URL('shop-page-' + route.shopPage + '.html', shopRoot)
+      : shopRoot);
+    if (destination.pathname !== location.pathname) {
       destination.search = location.search;
-      destination.hash = hash;
+      if (route.page !== 'shop' || route.sort !== defaults.sort || (route.category && !collection)) {
+        destination.hash = hash;
+      }
       location.assign(destination.href);
       return;
     }
-    const path = collection?.pathname ?? (route.page === 'shop' ? location.pathname : shopRoot.pathname);
-    const url = path + location.search + hash;
+    const url = destination.pathname + location.search + hash;
     const state = { ...history.state, strawbelle: { key, hash, y } };
     if (replace) history.replaceState(state, '', url);
     else history.pushState(state, '', url);
@@ -168,7 +165,10 @@ export function useShopNavigation() {
     shopPage: entry.route.shopPage, entryKey: entry.key, activeView: entry.route.page, selectedProductId: entry.route.product, selectedCategoryFilter: entry.route.category,
     sortBy: entry.route.sort,
     setSortBy: (sort: Sort) => editShop({ sort }),
-    setSelectedCategoryFilter: (category: HandbagCategory | null) => editShop({ category }),
+    setSelectedCategoryFilter: (category: HandbagCategory | null) => {
+      // Outside the shop, clearing an absent filter before setActiveView should not navigate twice.
+      if (category !== null || current.current.route.page === 'shop') editShop({ category });
+    },
     setActiveView: (page: Page) => {
       if (current.current.route.page !== page && page !== 'product-detail') navigate({ ...defaults, page });
     },
